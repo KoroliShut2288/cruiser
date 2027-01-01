@@ -41,9 +41,9 @@
   .view { display:none; }
   .view.active { display:block; }
 
-  /* Рулетка */
+  /* Рулетка кейсов */
   .roulette-wrap {
-    position:relative; overflow:hidden; height:120px;
+    position:relative; overflow:hidden; height:140px;
     background:#0d1420; border:1px solid #1f2a3a; border-radius:12px;
     margin:20px 0;
   }
@@ -52,12 +52,13 @@
     will-change:transform;
   }
   .roulette-item {
-    flex:0 0 140px; height:100px; background:#111823; border-radius:8px;
+    flex:0 0 150px; height:120px; background:#111823; border-radius:8px;
     border:1px solid #1f2a3a; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; font-size:13px;
+    align-items:center; justify-content:center; font-size:12px;
+    overflow:hidden; padding:8px;
   }
-  .roulette-item .r-icon { font-size:28px; }
-  .roulette-item .r-name { color:#8b949e; margin-top:4px; font-size:11px; }
+  .roulette-item img { width:80px; height:60px; object-fit:contain; }
+  .roulette-item .r-name { color:#8b949e; margin-top:4px; font-size:10px; text-align:center; }
   .roulette-item.win { border-color:#7ee787; box-shadow:0 0 16px #7ee78755; }
 
   .pointer {
@@ -88,27 +89,96 @@
   }
 
   /* Апгрейдер */
-  .upgrader { max-width:700px; margin:0 auto; }
+  .upgrader { max-width:900px; margin:0 auto; }
   .upgrader h2 { margin-bottom:16px; }
-  .up-row { display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
-  .up-panel {
+  .up-layout { display:flex; gap:16px; flex-wrap:wrap; }
+
+  .up-left, .up-right {
     flex:1; min-width:220px; background:#111823; border:1px solid #1f2a3a;
     border-radius:10px; padding:16px;
   }
-  .up-panel h3 { font-size:13px; color:#8b949e; margin-bottom:10px; text-transform:uppercase; }
-  select, input[type=number] {
-    width:100%; padding:10px; background:#0d1420; color:#e6edf3;
-    border:1px solid #1f2a3a; border-radius:8px; font-size:14px;
-  }
-  .chance-display {
-    text-align:center; font-size:36px; font-weight:800; color:#7ee787;
-    margin:16px 0; padding:16px; background:#0d1420; border-radius:10px;
-    border:1px solid #1f2a3a;
-  }
-  .chance-display small { display:block; font-size:12px; color:#8b949e; font-weight:400; margin-top:4px; }
+  .up-left h3, .up-right h3 { font-size:13px; color:#8b949e; margin-bottom:10px; text-transform:uppercase; }
 
-  .history { margin-top:16px; font-size:13px; color:#8b949e; max-height:160px; overflow-y:auto; }
-  .history div { padding:6px 0; border-bottom:1px solid #1f2a3a; }
+  .skin-list { display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; }
+  .skin-option {
+    display:flex; align-items:center; gap:10px; padding:8px;
+    background:#0d1420; border:1px solid #1f2a3a; border-radius:8px;
+    cursor:pointer; transition:.2s;
+  }
+  .skin-option:hover { border-color:#4da3ff; }
+  .skin-option.selected { border-color:#7ee787; background:#0d1f14; }
+  .skin-option img { width:50px; height:40px; object-fit:contain; }
+  .skin-option .s-name { font-size:12px; font-weight:600; }
+  .skin-option .s-price { font-size:11px; color:#7ee787; }
+
+  /* Круг апгрейдера */
+  .up-center {
+    flex:0 0 240px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    background:#111823; border:1px solid #1f2a3a; border-radius:10px;
+    padding:16px; position:relative;
+  }
+
+  .wheel-container {
+    position:relative; width:200px; height:200px;
+  }
+  .wheel {
+    width:200px; height:200px; border-radius:50%;
+    background:conic-gradient(
+      #f85149 0deg 36deg,
+      #f0883e 36deg 90deg,
+      #d29922 90deg 144deg,
+      #3fb950 144deg 216deg,
+      #58a6ff 216deg 270deg,
+      #bc8cff 270deg 360deg
+    );
+    position:relative;
+    transition:transform 4s cubic-bezier(.2,.8,.2,1);
+  }
+  .wheel::after {
+    content:''; position:absolute; top:50%; left:50%;
+    width:140px; height:140px; background:#0d1420; border-radius:50%;
+    transform:translate(-50%,-50%);
+    border:2px solid #1f2a3a;
+  }
+  .wheel-arrow {
+    position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    width:0; height:0;
+    border-left:10px solid transparent;
+    border-right:10px solid transparent;
+    border-top:20px solid #fff;
+    z-index:5;
+  }
+  .wheel-center-text {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    z-index:6; text-align:center;
+    font-size:24px; font-weight:800; color:#e6edf3;
+  }
+  .wheel-center-text small { display:block; font-size:10px; color:#8b949e; font-weight:400; }
+
+  .chance-buttons {
+    display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+    margin-top:12px;
+  }
+  .chance-btn {
+    padding:6px 12px; background:#0d1420; border:1px solid #1f2a3a;
+    border-radius:6px; color:#8b949e; font-size:12px; font-weight:600;
+    cursor:pointer; transition:.2s;
+  }
+  .chance-btn:hover { border-color:#4da3ff; color:#e6edf3; }
+  .chance-btn.active { background:#1f6feb; color:#fff; border-color:#1f6feb; }
+
+  .up-result {
+    margin-top:12px; padding:12px; background:#0d1420; border-radius:8px;
+    border:1px solid #1f2a3a; font-size:13px; text-align:center;
+    min-height:50px; display:flex; align-items:center; justify-content:center;
+  }
+  .up-result.win { border-color:#7ee787; color:#7ee787; }
+  .up-result.lose { border-color:#f85149; color:#f85149; }
+
+  .history { margin-top:12px; font-size:12px; color:#8b949e; max-height:100px; overflow-y:auto; }
+  .history div { padding:4px 0; border-bottom:1px solid #1f2a3a; }
   .history .win { color:#7ee787; }
   .history .lose { color:#f85149; }
 
@@ -155,55 +225,97 @@
 <div class="view" id="view-upgrader">
   <div class="upgrader">
     <h2>Апгрейдер</h2>
-    <div class="up-row">
-      <div class="up-panel">
-        <h3>Ставка</h3>
-        <select id="up-from"></select>
-        <input type="number" id="up-amount" placeholder="Сумма ставки" style="margin-top:10px;" min="1">
+    <div class="up-layout">
+
+      <!-- Левая колонка: мои скины -->
+      <div class="up-left">
+        <h3>Мои скины (ставка)</h3>
+        <div class="skin-list" id="my-skins"></div>
       </div>
-      <div class="up-panel">
-        <h3>Цель</h3>
-        <select id="up-to"></select>
+
+      <!-- Центр: круг -->
+      <div class="up-center">
+        <div class="wheel-container">
+          <div class="wheel-arrow"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="wheel-center-text" id="wheel-text">0%<small>шанс</small></div>
+        </div>
+        <div class="chance-buttons" id="chance-buttons">
+          <button class="chance-btn" data-chance="10">10%</button>
+          <button class="chance-btn" data-chance="25">25%</button>
+          <button class="chance-btn active" data-chance="50">50%</button>
+          <button class="chance-btn" data-chance="75">75%</button>
+        </div>
+        <button class="btn btn-green" id="up-btn" style="width:100%; margin-top:12px;">Апгрейд</button>
+        <div class="up-result" id="up-result">Выбери скин и шанс</div>
       </div>
+
+      <!-- Правая колонка: цель -->
+      <div class="up-right">
+        <h3>Цель (что хочешь получить)</h3>
+        <div class="skin-list" id="target-skins"></div>
+        <h3 style="margin-top:16px;">История</h3>
+        <div class="history" id="up-history"></div>
+      </div>
+
     </div>
-    <div class="chance-display" id="up-chance">0%<small>шанс успеха</small></div>
-    <button class="btn btn-green" id="up-btn" style="width:100%;">Апгрейд</button>
-    <div class="result-box" id="up-result">Выбери ставку и цель</div>
-    <div class="history" id="up-history"></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-// ---------- Данные ----------
-const ITEMS = [
-  { id:1, name:'Обычный',   icon:'⚪', price:50   },
-  { id:2, name:'Необычный', icon:'🔵', price:150  },
-  { id:3, name:'Редкий',    icon:'🟣', price:400  },
-  { id:4, name:'Эпический', icon:'🟠', price:900  },
-  { id:5, name:'Легендарный', icon:'🔴', price:2000 },
-  { id:6, name:'Мифический', icon:'🟡', price:5000 },
+// ---------- Скины CS2 с картинками (публичный CDN) ----------
+const CDN = 'https://cdn.cs2c.app/images/econ/default_generated/';
+
+const SKINS = [
+  // Стартовый кейс (дешёвые)
+  { id:'s1',  name:'SG 553 | Атлант',        weapon:'SG 553',   price:5,    img:CDN+'weapon_sg556_cu_sg556_atlas_light_png.png',        case:'starter' },
+  { id:'s2',  name:'MAC-10 | Световой короб', weapon:'MAC-10',   price:8,    img:CDN+'weapon_mac10_cu_mac10_lightbox_light_png.png',     case:'starter' },
+  { id:'s3',  name:'Tec-9 | Шлак',            weapon:'Tec-9',    price:10,   img:CDN+'weapon_tec9_cu_tec9_slag_light_png.png',           case:'starter' },
+  { id:'s4',  name:'SSG 08 | Катастрофа',     weapon:'SSG 08',   price:15,   img:CDN+'weapon_ssg08_cu_ssg08_disaster_light_png.png',     case:'starter' },
+  { id:'s5',  name:'UMP-45 | Моторизованный', weapon:'UMP-45',   price:20,   img:CDN+'weapon_ump45_cu_ump45_motorized_light_png.png',    case:'starter' },
+
+  // Про кейс (средние)
+  { id:'s6',  name:'M4A4 | Владыка Этча',     weapon:'M4A4',     price:25,   img:CDN+'weapon_m4a1_cu_m4a4_etchlord_light_png.png',       case:'pro' },
+  { id:'s7',  name:'Five-SeveN | Гибрид',     weapon:'Five-SeveN', price:30,  img:CDN+'weapon_fiveseven_cu_fiveseven_hybrid_light_png.png', case:'pro' },
+  { id:'s8',  name:'MP7 | Улыбнись',          weapon:'MP7',      price:40,   img:CDN+'weapon_mp7_cu_mp7_smile_light_png.png',            case:'pro' },
+  { id:'s9',  name:'Glock-18 | Block-18',     weapon:'Glock-18', price:50,   img:CDN+'weapon_glock_cu_glock18_block18_light_png.png',    case:'pro' },
+  { id:'s10', name:'USP-S | Убийца',          weapon:'USP-S',    price:80,   img:CDN+'weapon_usp_silencer_cu_usp_kill_confirmed_light_png.png', case:'pro' },
+
+  // Элитный кейс (дорогие)
+  { id:'s11', name:'M4A1-S | Чёрный лотос',   weapon:'M4A1-S',   price:100,  img:CDN+'weapon_m4a1_silencer_cu_m4a1_silencer_blacklotus_light_png.png', case:'elite' },
+  { id:'s12', name:'AWP | Хромированная пушка', weapon:'AWP',    price:150,  img:CDN+'weapon_awp_cu_awp_chromecannon_light_png.png',     case:'elite' },
+  { id:'s13', name:'AK-47 | Наследие',        weapon:'AK-47',    price:200,  img:CDN+'weapon_ak47_cu_ak47_legacy_light_png.png',         case:'elite' },
+  { id:'s14', name:'Zeus x27 | Олимп',        weapon:'Zeus x27', price:250,  img:CDN+'weapon_taser_cu_taser_olympus_light_png.png',      case:'elite' },
+
+  // Мифический кейс (ножи/перчатки)
+  { id:'s15', name:'★ Керамбит | Рука',       weapon:'Karambit', price:500,  img:CDN+'weapon_knife_karambit_cu_karambit_hand_light_png.png', case:'mythic' },
+  { id:'s16', name:'★ Бабочка | Градиент',    weapon:'Butterfly', price:700, img:CDN+'weapon_knife_butterfly_cu_butterfly_gradient_light_png.png', case:'mythic' },
+  { id:'s17', name:'★ M9 Байонет | Резня',    weapon:'M9 Bayonet', price:900, img:CDN+'weapon_knife_m9_bayonet_cu_m9_bayonet_slaughter_light_png.png', case:'mythic' },
+  { id:'s18', name:'★ Перчатки | Спорт',      weapon:'Gloves',   price:1200, img:CDN+'weapon_gloves_cu_gloves_sport_light_png.png',       case:'mythic' },
 ];
 
 const CASES = [
-  { id:'starter', name:'Стартовый', icon:'📦', price:100,  items:[1,2,3] },
-  { id:'pro',     name:'Про',       icon:'💼', price:500,  items:[2,3,4] },
-  { id:'elite',   name:'Элитный',   icon:'💎', price:2000, items:[3,4,5] },
-  { id:'mythic',  name:'Мифический', icon:'👑', price:5000, items:[4,5,6] },
+  { id:'starter', name:'Стартовый', icon:'📦', price:50,   skins:['s1','s2','s3','s4','s5'] },
+  { id:'pro',     name:'Про',       icon:'💼', price:150,  skins:['s6','s7','s8','s9','s10'] },
+  { id:'elite',   name:'Элитный',   icon:'💎', price:400,  skins:['s11','s12','s13','s14'] },
+  { id:'mythic',  name:'Мифический', icon:'👑', price:1000, skins:['s15','s16','s17','s18'] },
 ];
 
 // ---------- Состояние ----------
 let balance = 10000;
 let currentCase = null;
 let spinning = false;
+let selectedMySkin = null;
+let selectedTargetSkin = null;
+let selectedChance = 50;
 
 const $ = id => document.getElementById(id);
-const getItem = id => ITEMS.find(i => i.id === id);
+const getSkin = id => SKINS.find(s => s.id === id);
+const getCase = id => CASES.find(c => c.id === id);
 
-function updateBalance() {
-  $('balance').textContent = balance;
-}
+function updateBalance() { $('balance').textContent = balance; }
 
 function toast(msg) {
   const t = $('toast');
@@ -269,20 +381,18 @@ $('spin-btn').onclick = () => {
   const track = $('roulette-track');
   track.innerHTML = '';
 
-  // 40 элементов, выигрышный — на позиции 32
   const WIN_INDEX = 32;
-  const pool = currentCase.items.map(getItem);
+  const pool = currentCase.skins.map(getSkin);
   const winner = pool[Math.floor(Math.random() * pool.length)];
 
   for (let i = 0; i < 40; i++) {
-    const item = i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)];
+    const skin = i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)];
     const el = document.createElement('div');
     el.className = 'roulette-item';
-    el.innerHTML = `<div class="r-icon">${item.icon}</div><div class="r-name">${item.name}</div>`;
+    el.innerHTML = `<img src="${skin.img}" alt=""><div class="r-name">${skin.name}</div>`;
     track.appendChild(el);
   }
 
-  // Прокрутка к выигрышному элементу
   requestAnimationFrame(() => {
     const itemEl = track.children[WIN_INDEX];
     const center = itemEl.offsetLeft + itemEl.offsetWidth / 2;
@@ -292,88 +402,178 @@ $('spin-btn').onclick = () => {
   });
 
   setTimeout(() => {
-    // Подсветка выигрыша
     track.children[WIN_INDEX].classList.add('win');
     balance += winner.price;
     updateBalance();
     $('case-result').innerHTML =
-      `Выпало: <b>${winner.icon} ${winner.name}</b> — <span style="color:#7ee787">+${winner.price} ₽</span>`;
+      `Выпало: <b>${winner.name}</b> — <span style="color:#7ee787">+${winner.price} ₽</span>`;
     spinning = false;
     $('spin-btn').disabled = false;
   }, 5200);
 };
 
 // ---------- Апгрейдер ----------
-function initUpgrader() {
-  const from = $('up-from');
-  const to = $('up-to');
-  ITEMS.forEach(it => {
-    from.innerHTML += `<option value="${it.id}">${it.icon} ${it.name} (${it.price} ₽)</option>`;
-    to.innerHTML   += `<option value="${it.id}">${it.icon} ${it.name} (${it.price} ₽)</option>`;
+function renderUpgraderLists() {
+  const myList = $('my-skins');
+  const targetList = $('target-skins');
+  myList.innerHTML = '';
+  targetList.innerHTML = '';
+
+  // Мои скины — все, кроме самых дорогих (ножи/перчатки можно, но дорого)
+  SKINS.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'skin-option' + (selectedMySkin === s.id ? ' selected' : '');
+    el.innerHTML = `
+      <img src="${s.img}" alt="">
+      <div>
+        <div class="s-name">${s.name}</div>
+        <div class="s-price">${s.price} ₽</div>
+      </div>
+    `;
+    el.onclick = () => {
+      selectedMySkin = s.id;
+      renderUpgraderLists();
+      updateWheelText();
+    };
+    myList.appendChild(el);
   });
-  from.value = 1;
-  to.value = 4;
-  updateChance();
-  from.onchange = updateChance;
-  to.onchange = updateChance;
-  $('up-amount').oninput = updateChance;
+
+  // Цель — все скины
+  SKINS.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'skin-option' + (selectedTargetSkin === s.id ? ' selected' : '');
+    el.innerHTML = `
+      <img src="${s.img}" alt="">
+      <div>
+        <div class="s-name">${s.name}</div>
+        <div class="s-price">${s.price} ₽</div>
+      </div>
+    `;
+    el.onclick = () => {
+      selectedTargetSkin = s.id;
+      renderUpgraderLists();
+      updateWheelText();
+    };
+    targetList.appendChild(el);
+  });
 }
 
-function calcChance() {
-  const fromItem = getItem(+$('up-from').value);
-  const toItem = getItem(+$('up-to').value);
-  const amount = +$('up-amount').value || 0;
-  if (amount <= 0) return 0;
-  const stakeValue = fromItem.price * (amount / fromItem.price); // = amount
-  let chance = (amount / toItem.price) * 0.9;
-  return Math.max(1, Math.min(75, chance * 100));
+function updateWheelText() {
+  const my = selectedMySkin ? getSkin(selectedMySkin) : null;
+  const target = selectedTargetSkin ? getSkin(selectedTargetSkin) : null;
+  const text = $('wheel-text');
+
+  if (!my || !target) {
+    text.innerHTML = `${selectedChance}%<small>шанс</small>`;
+    return;
+  }
+
+  text.innerHTML = `${selectedChance}%<small>шанс</small>`;
 }
 
-function updateChance() {
-  const ch = calcChance();
-  $('up-chance').innerHTML = `${ch.toFixed(1)}%<small>шанс успеха</small>`;
+// Кнопки шансов
+document.querySelectorAll('.chance-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.chance-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedChance = +btn.dataset.chance;
+    updateWheelText();
+  };
+});
+
+// Вращение колеса
+function spinWheel() {
+  const wheel = $('wheel');
+  const currentRotation = parseInt(wheel.dataset.rotation || '0');
+  const newRotation = currentRotation + 360 * 3 + Math.random() * 360;
+  wheel.dataset.rotation = newRotation;
+  wheel.style.transform = `rotate(${newRotation}deg)`;
+  return newRotation;
 }
 
 $('up-btn').onclick = () => {
-  const fromItem = getItem(+$('up-from').value);
-  const toItem = getItem(+$('up-to').value);
-  const amount = +$('up-amount').value || 0;
-
-  if (amount <= 0) { toast('Введите сумму ставки'); return; }
-  if (amount > balance) { toast('Недостаточно средств'); return; }
-  if (fromItem.id === toItem.id) { toast('Выбери разные предметы'); return; }
-
-  const chance = calcChance() / 100;
-  balance -= amount;
-  updateBalance();
-
-  const win = Math.random() < chance;
-  let resultText, cls;
-
-  if (win) {
-    const payout = Math.round(amount * (toItem.price / amount));
-    balance += payout;
-    updateBalance();
-    resultText = `УСПЕХ: ${toItem.icon} ${toItem.name} — +${payout} ₽`;
-    cls = 'win';
-  } else {
-    resultText = `ПРОВАЛ: ставка ${amount} ₽ сгорела`;
-    cls = 'lose';
+  if (!selectedMySkin || !selectedTargetSkin) {
+    toast('Выбери скин слева и цель справа');
+    return;
   }
 
-  $('up-result').innerHTML = `<span class="${cls}">${resultText}</span>`;
+  const my = getSkin(selectedMySkin);
+  const target = getSkin(selectedTargetSkin);
 
+  if (my.id === target.id) {
+    toast('Выбери разные скины');
+    return;
+  }
+
+  // Ставка = цена моего скина
+  if (my.price > balance) {
+    toast('Недостаточно средств');
+    return;
+  }
+
+  // Шанс должен соответствовать соотношению цен
+  // Если шанс выбран вручную, но цена цели слишком велика — предупреждение
+  const requiredChance = (my.price / target.price) * 100;
+  if (selectedChance > requiredChance * 2) {
+    toast('Шанс слишком высок для этой цели');
+    return;
+  }
+
+  balance -= my.price;
+  updateBalance();
+
+  const resultEl = $('up-result');
+  resultEl.className = 'up-result';
+  resultEl.textContent = 'Крутим...';
+  $('up-btn').disabled = true;
+
+  const rotation = spinWheel();
+
+  setTimeout(() => {
+    // Определяем, попала ли стрелка в сектор шанса
+    // Стрелка смотрит вниз (180 градусов). Колесо повёрнуто на rotation.
+    // Сектор шанса — от 0 до selectedChance * 3.6 градусов (по часовой от верха)
+    const normalized = ((rotation % 360) + 360) % 360;
+    // Стрелка внизу = 180deg. Сектор выигрыша: от 180 до 180 + selectedChance*3.6
+    const arrowAngle = 180;
+    const sectorStart = 180;
+    const sectorEnd = 180 + selectedChance * 3.6;
+    const inSector = normalized >= sectorStart && normalized <= sectorEnd;
+
+    if (inSector) {
+      // Выигрыш
+      balance += target.price;
+      updateBalance();
+      resultEl.className = 'up-result win';
+      resultEl.textContent = `УСПЕХ: ${target.name} — +${target.price} ₽`;
+      addHistory(`УСПЕХ: ${target.name} (+${target.price} ₽)`, 'win');
+    } else {
+      // Проигрыш — скин сгорает
+      resultEl.className = 'up-result lose';
+      resultEl.textContent = `ПРОВАЛ: ${my.name} сгорел`;
+      addHistory(`ПРОВАЛ: ${my.name} (-${my.price} ₽)`, 'lose');
+    }
+
+    $('up-btn').disabled = false;
+    selectedMySkin = null;
+    renderUpgraderLists();
+    updateWheelText();
+  }, 4200);
+};
+
+function addHistory(text, cls) {
   const hist = $('up-history');
   const row = document.createElement('div');
   row.className = cls;
-  row.textContent = `${resultText} (шанс ${(chance*100).toFixed(1)}%)`;
+  row.textContent = text;
   hist.prepend(row);
   if (hist.children.length > 20) hist.removeChild(hist.lastChild);
-};
+}
 
 // ---------- Запуск ----------
 renderCases();
-initUpgrader();
+renderUpgraderLists();
+updateWheelText();
 updateBalance();
 </script>
 </body>

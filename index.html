@@ -1,5 +1,289 @@
-; align-items:center; flex-wrap:wrap;">
-      <button class="btn" id=".-btn">Открыть кейс</button>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRUISER — Cases & Upgrader</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#0a0e14; color:#e6edf3;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    min-height:100vh; padding:14px;
+  }
+  header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 16px; background:#111823; border-radius:12px;
+    border:1px solid #1f2a3a; margin-bottom:14px;
+  }
+  .logo { font-size:19px; font-weight:800; letter-spacing:2px; color:#ffd700; }
+  .balance { font-size:16px; font-weight:700; color:#7ee787; }
+  .balance span { color:#8b949e; font-size:12px; font-weight:400; margin-right:6px; }
+
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab {
+    padding:9px 16px; background:#111823; border:1px solid #1f2a3a;
+    border-radius:8px; cursor:pointer; font-weight:600; color:#8b949e;
+    transition:.2s; font-size:13px;
+  }
+  .tab.active { background:#ffd700; color:#0a0e14; border-color:#ffd700; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .case-card {
+    background:#111823; border:1px solid #1f2a3a; border-radius:12px;
+    padding:16px; cursor:pointer; transition:.2s; text-align:center;
+  }
+  .case-card:hover { border-color:#ffd700; transform:translateY(-3px); }
+  .case-card .icon { font-size:34px; margin-bottom:8px; }
+  .case-card .name { font-weight:700; margin-bottom:5px; font-size:13px; }
+  .case-card .price { color:#ffd700; font-size:13px; }
+
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* Рулетка кейсов */
+  .roulette-wrap {
+    position:relative; overflow:hidden; height:150px;
+    background:#0d1420; border:1px solid #1f2a3a; border-radius:12px;
+    margin:16px 0;
+  }
+  .roulette-track {
+    display:flex; gap:8px; padding:10px;
+    will-change:transform;
+  }
+  .roulette-item {
+    flex:0 0 130px; height:128px; background:#111823; border-radius:8px;
+    border:1px solid #1f2a3a; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-size:11px;
+    overflow:hidden; padding:6px;
+  }
+  .roulette-item img {
+    width:88px; height:64px; object-fit:contain;
+    background:#0d1420; border-radius:6px;
+  }
+  .roulette-item .r-name {
+    color:#8b949e; margin-top:5px; font-size:10px; text-align:center;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;
+  }
+  .roulette-item.win { border-color:#ffd700; box-shadow:0 0 16px #ffd70055; }
+
+  .pointer {
+    position:absolute; left:50%; top:0; bottom:0; width:2px;
+    background:#ffd700; transform:translateX(-50%); z-index:2;
+  }
+  .pointer::before, .pointer::after {
+    content:''; position:absolute; left:50%; transform:translateX(-50%);
+    border-left:8px solid transparent; border-right:8px solid transparent;
+  }
+  .pointer::before { top:0; border-top:10px solid #ffd700; }
+  .pointer::after { bottom:0; border-bottom:10px solid #ffd700; }
+
+  .btn {
+    padding:11px 22px; background:#ffd700; color:#0a0e14; border:none;
+    border-radius:8px; font-weight:800; font-size:14px; cursor:pointer;
+    transition:.2s;
+  }
+  .btn:hover { background:#ffe44d; }
+  .btn:disabled { background:#21262d; color:#484f58; cursor:not-allowed; }
+  .btn-dark { background:#1f2a3a; color:#e6edf3; }
+  .btn-dark:hover { background:#2a374a; }
+
+  .result-box {
+    margin-top:14px; padding:14px; background:#111823; border-radius:10px;
+    border:1px solid #1f2a3a; min-height:56px; font-size:14px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .result-box img { width:60px; height:45px; object-fit:contain; }
+
+  /* ===== АПГРЕЙДЕР ===== */
+  .upgrader { max-width:980px; margin:0 auto; }
+
+  .up-top {
+    text-align:center; padding:10px 0 4px;
+  }
+  .up-top h2 { font-size:16px; letter-spacing:3px; color:#ffd700; }
+
+  /* Колесо */
+  .wheel-area {
+    display:flex; justify-content:center; align-items:center;
+    position:relative; height:250px; margin:10px 0 18px;
+  }
+  .wheel-ring {
+    position:relative; width:210px; height:210px;
+  }
+  .wheel-bg {
+    position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle, #141b26 40%, #0d1420 70%);
+    border:6px solid #1f2a3a;
+    box-shadow:inset 0 0 30px #000;
+  }
+
+  /* Дуга шанса */
+  .sector-svg {
+    position:absolute; inset:0; width:210px; height:210px;
+    transform:rotate(90deg); /* сектор внизу */
+  }
+
+  /* Стрелка */
+  .needle {
+    position:absolute; left:50%; top:50%;
+    width:0; height:0;
+    transform-origin:0 0;
+    z-index:10;
+  }
+  .needle::before {
+    content:''; position:absolute;
+    left:-7px; top:-105px;
+    width:14px; height:105px;
+    background:linear-gradient(to top, #ffd700, #ff8c00);
+    clip-path:polygon(50% 0%, 100% 100%, 0% 100%);
+    filter:drop-shadow(0 0 8px #ffd700aa);
+  }
+  .needle::after {
+    content:''; position:absolute;
+    left:-10px; top:-10px;
+    width:20px; height:20px; border-radius:50%;
+    background:#ffd700;
+    box-shadow:0 0 12px #ffd700;
+  }
+
+  .wheel-center {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    z-index:8; text-align:center; pointer-events:none;
+  }
+  .wheel-center .pct {
+    font-size:30px; font-weight:800; color:#ffd700;
+    text-shadow:0 0 12px #ffd70088;
+  }
+  .wheel-center small {
+    display:block; font-size:11px; color:#8b949e; margin-top:2px;
+  }
+
+  /* Панели выбора */
+  .up-panels {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .up-panel {
+    background:#111823; border:1px solid #1f2a3a; border-radius:10px;
+    min-height:190px; padding:10px; position:relative;
+    display:flex; flex-direction:column;
+  }
+  .up-panel .panel-title {
+    font-size:11px; color:#8b949e; text-align:center; margin-bottom:8px;
+  }
+  .slot {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    border:1px dashed #1f2a3a; border-radius:8px;
+    color:#8b949e; font-size:12px; text-align:center; gap:6px;
+    padding:8px;
+  }
+  .slot.filled { border-style:solid; border-color:#ffd700; }
+  .slot img { width:110px; height:80px; object-fit:contain; }
+  .slot .slot-name { color:#e6edf3; font-size:12px; font-weight:600; }
+  .slot .slot-price { color:#ffd700; font-size:12px; }
+
+  /* Полоса улучшения */
+  .improve-bar {
+    margin:12px 0 8px; height:38px; border-radius:8px;
+    background:linear-gradient(90deg,#8a6d00,#ffd700,#8a6d00);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:#0a0e14; letter-spacing:1px; cursor:pointer;
+    font-size:14px; user-select:none;
+    opacity:.5; pointer-events:none; transition:.2s;
+  }
+  .improve-bar.ready { opacity:1; pointer-events:auto; }
+  .improve-bar:active { transform:scale(.99); }
+
+  /* Кнопки шансов */
+  .chance-row {
+    display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;
+  }
+  .chance-btn {
+    flex:1; min-width:60px; padding:9px 6px;
+    background:#111823; border:1px solid #1f2a3a; border-radius:8px;
+    color:#8b949e; font-size:12px; font-weight:700; cursor:pointer;
+    transition:.2s;
+  }
+  .chance-btn.active { background:#ffd700; color:#0a0e14; border-color:#ffd700; }
+
+  /* Нижние списки */
+  .up-lists {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .list-box {
+    background:#111823; border:1px solid #1f2a3a; border-radius:10px;
+    padding:10px;
+  }
+  .list-box h3 {
+    font-size:12px; color:#8b949e; margin-bottom:8px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .skin-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+    gap:6px; max-height:260px; overflow-y:auto;
+  }
+  .skin-card {
+    background:#0d1420; border:1px solid #1f2a3a; border-radius:8px;
+    padding:6px; text-align:center; cursor:pointer; transition:.2s;
+    position:relative;
+  }
+  .skin-card:hover { border-color:#ffd700; }
+  .skin-card.selected { border-color:#ffd700; box-shadow:0 0 10px #ffd70055; }
+  .skin-card img { width:100%; height:58px; object-fit:contain; }
+  .skin-card .sc-name {
+    font-size:10px; color:#c9d1d9; margin-top:4px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .skin-card .sc-price { font-size:10px; color:#ffd700; font-weight:700; }
+  .skin-card .sc-count {
+    position:absolute; top:3px; right:3px;
+    background:#ffd700; color:#0a0e14; font-size:9px; font-weight:800;
+    padding:1px 5px; border-radius:8px;
+  }
+  .empty-note { font-size:11px; color:#8b949e; text-align:center; padding:30px 0; }
+
+  .up-result {
+    margin-top:10px; padding:10px; background:#0d1420; border-radius:8px;
+    border:1px solid #1f2a3a; font-size:12px; text-align:center;
+    min-height:44px; display:flex; align-items:center; justify-content:center;
+  }
+  .up-result.win { border-color:#7ee787; color:#7ee787; }
+  .up-result.lose { border-color:#f85149; color:#f85149; }
+
+  .toast {
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:#111823; border:1px solid #ffd700; padding:11px 18px;
+    border-radius:10px; font-weight:600; z-index:99; opacity:0;
+    transition:.3s; pointer-events:none; font-size:12px;
+  }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CRUISER</div>
+  <div class="balance"><span>Баланс:</span><b id="balance">10000</b> ₽</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-view="cases">Кейсы</div>
+  <div class="tab" data-view="upgrader">Апгрейдер</div>
+</div>
+
+<!-- ===== CASES ===== -->
+<div class="view active" id="view-cases">
+  <div class="grid" id="case-grid"></div>
+  <div id="case-play" style="display:none; margin-top:16px;">
+    <button class="btn btn-dark" id="back-btn" style="margin-bottom:12px;">← Назад</button>
+    <div class="roulette-wrap">
+      <div class="pointer"></div>
+      <div class="roulette-track" id="roulette-track"></div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn" id="spin-btn">Открыть кейс</button>
       <span id="case-title" style="color:#8b949e; font-size:12px;"></span>
     </div>
     <div class="result-box" id="case-result">Нажми «Открыть кейс»</div>

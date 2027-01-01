@@ -1,13 +1,109 @@
-grid" id="case-grid"></div>
-  <div id="case-play" style="display:none; margin-top:16px;">
-    <button class="btn btn-dark" id="back-btn" style="margin-bottom:12px;">← Назад</button>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRUISER — Cases & Upgrader</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at 50% 0,#141b26,#0a0e14 60%);color:#e6edf3;font:14px/1.4 'Segoe UI',system-ui,sans-serif;padding:14px}
+header,.tab,.case-card,.roulette-wrap,.up-panel,.list-box,.result-box,.up-result,.skin-card,.improve-bar,.chance-btn,.btn,.toast{border:1px solid #1f2a3a}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(135deg,#111823,#0d1420);border-radius:14px;margin-bottom:16px;box-shadow:0 4px 20px #0006}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px;color:#fd0;text-shadow:0 0 12px #fd05}
+.balance{font-size:18px;font-weight:800;color:#7ee787}
+.balance span{color:#8b949e;font-size:12px;font-weight:400;margin-right:6px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{padding:10px 18px;background:#111823;border-radius:10px;cursor:pointer;font-weight:700;color:#8b949e}
+.tab.active{background:linear-gradient(135deg,#fd0,#fb0);color:#0a0e14;border-color:#fd0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.case-card{background:#111823;border-radius:14px;cursor:pointer;text-align:center;overflow:hidden;box-shadow:0 4px 16px #0004}
+.case-card:hover{border-color:#fd0;transform:translateY(-4px)}
+.case-card img{width:100%;height:170px;display:block}
+.case-card .name{font-weight:800;margin:10px 0 4px;font-size:12px;padding:0 6px;min-height:32px}
+.case-card .price{color:#fd0;font-size:14px;font-weight:800;padding-bottom:12px}
+.view{display:none}.view.active{display:block}
+.roulette-wrap{position:relative;overflow:hidden;height:150px;background:linear-gradient(#0d1420,#080c12);border-radius:14px;margin:16px 0;box-shadow:inset 0 0 30px #000}
+.roulette-track{display:flex;gap:8px;padding:10px;will-change:transform}
+.roulette-item{flex:0 0 130px;height:128px;background:#111823;border:1px solid #1f2a3a;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+.roulette-item img{width:88px;height:64px;object-fit:contain;background:#0d1420;border-radius:6px}
+.roulette-item .r-name{color:#8b949e;margin-top:5px;font-size:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.roulette-item.win{border-color:#fd0;box-shadow:0 0 18px #fd08}
+.pointer{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fd0;transform:translateX(-50%);z-index:2;box-shadow:0 0 10px #fd0}
+.pointer:before,.pointer:after{content:'';position:absolute;left:50%;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent}
+.pointer:before{top:0;border-top:11px solid #fd0}
+.pointer:after{bottom:0;border-bottom:11px solid #fd0}
+.btn{padding:12px 24px;background:linear-gradient(135deg,#fd0,#fb0);color:#0a0e14;border:none;border-radius:10px;font-weight:900;font-size:14px;cursor:pointer}
+.btn:disabled{background:#21262d;color:#484f58;cursor:not-allowed}
+.btn-dark{background:#1f2a3a;color:#e6edf3}
+.result-box{margin-top:14px;padding:14px;background:#111823;border-radius:12px;min-height:60px;display:flex;align-items:center;gap:12px}
+.result-box img{width:64px;height:48px;object-fit:contain}
+.upgrader{max-width:980px;margin:0 auto}
+.up-top{text-align:center;padding:10px 0 4px}
+.up-top h2{font-size:18px;letter-spacing:4px;color:#fd0;text-shadow:0 0 12px #fd05}
+.wheel-area{display:flex;justify-content:center;align-items:center;position:relative;height:260px;margin:10px 0 20px}
+.wheel-ring{position:relative;width:220px;height:220px}
+.wheel-bg{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#141b26 40%,#0d1420 70%);border:6px solid #1f2a3a;box-shadow:inset 0 0 30px #000,0 0 30px #0008}
+.sector-svg{position:absolute;inset:0;width:220px;height:220px;transform:rotate(90deg)}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;z-index:10}
+.needle:before{content:'';position:absolute;left:-7px;top:-110px;width:14px;height:110px;background:linear-gradient(to top,#fd0,#f80);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 10px #fd0c)}
+.needle:after{content:'';position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:#fd0;box-shadow:0 0 14px #fd0}
+.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none}
+.wheel-center .pct{font-size:32px;font-weight:900;color:#fd0;text-shadow:0 0 14px #fd08}
+.wheel-center small{display:block;font-size:11px;color:#8b949e;margin-top:2px}
+.up-panels,.up-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.up-panel{background:#111823;border-radius:12px;min-height:200px;padding:12px;display:flex;flex-direction:column}
+.up-panel .panel-title{font-size:11px;color:#8b949e;text-align:center;margin-bottom:10px}
+.slot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #1f2a3a;border-radius:10px;color:#8b949e;font-size:12px;text-align:center;gap:6px;padding:8px}
+.slot.filled{border-style:solid;border-color:#fd0;box-shadow:0 0 14px #fd03}
+.slot img{width:120px;height:86px;object-fit:contain}
+.slot .slot-name{color:#e6edf3;font-size:12px;font-weight:700}
+.slot .slot-price{color:#fd0;font-size:12px;font-weight:800}
+.improve-bar{margin:14px 0 10px;height:42px;border-radius:10px;background:linear-gradient(90deg,#8a6d00,#fd0,#8a6d00);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e14;letter-spacing:1px;cursor:pointer;font-size:15px;user-select:none;opacity:.45;pointer-events:none;transition:.2s;box-shadow:0 0 20px #fd03}
+.improve-bar.ready{opacity:1;pointer-events:auto}
+.chance-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.chance-btn{flex:1;min-width:60px;padding:10px 6px;background:#111823;border-radius:8px;color:#8b949e;font-size:12px;font-weight:800;cursor:pointer}
+.chance-btn.active{background:linear-gradient(135deg,#fd0,#fb0);color:#0a0e14;border-color:#fd0}
+.list-box{background:#111823;border-radius:12px;padding:12px}
+.list-box h3{font-size:12px;color:#8b949e;margin-bottom:8px}
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:280px;overflow-y:auto}
+.skin-card{background:#0d1420;border-radius:10px;padding:6px;text-align:center;cursor:pointer;position:relative}
+.skin-card:hover{border-color:#fd0;transform:translateY(-2px)}
+.skin-card.selected{border-color:#fd0;box-shadow:0 0 12px #fd05}
+.skin-card img{width:100%;height:60px;object-fit:contain}
+.skin-card .sc-name{font-size:10px;color:#c9d1d9;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skin-card .sc-price{font-size:10px;color:#fd0;font-weight:800}
+.skin-card .sc-count{position:absolute;top:3px;right:3px;background:#fd0;color:#0a0e14;font-size:9px;font-weight:900;padding:1px 5px;border-radius:8px}
+.empty-note{font-size:11px;color:#8b949e;text-align:center;padding:30px 0}
+.up-result{margin-top:12px;padding:12px;background:#0d1420;border-radius:10px;font-size:13px;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}
+.up-result.win{border-color:#7ee787;color:#7ee787;box-shadow:0 0 16px #7ee73}
+.up-result.lose{border-color:#f85149;color:#f85149}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111823;border-color:#fd0;padding:11px 18px;border-radius:10px;font-weight:700;z-index:99;opacity:0;transition:.3s;pointer-events:none;font-size:12px}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CRUISER</div>
+  <div class="balance"><span>Баланс:</span><b id="balance">10000</b> ₽</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-view="cases">Кейсы</div>
+  <div class="tab" data-view="upgrader">Апгрейдер</div>
+</div>
+
+<div class="view active" id="view-cases">
+  <div class="grid" id="case-grid"></div>
+  <div id="case-play" style="display:none;margin-top:16px">
+    <button class="btn btn-dark" id="back-btn" style="margin-bottom:12px">← Назад</button>
     <div class="roulette-wrap">
       <div class="pointer"></div>
       <div class="roulette-track" id="roulette-track"></div>
     </div>
-    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn" id="spin-btn">Открыть кейс</button>
-      <span id="case-title" style="color:#8b949e; font-size:12px;"></span>
+      <span id="case-title" style="color:#8b949e;font-size:12px"></span>
     </div>
     <div class="result-box" id="case-result">Нажми «Открыть кейс»</div>
   </div>
@@ -16,16 +112,11 @@ grid" id="case-grid"></div>
 <div class="view" id="view-upgrader">
   <div class="upgrader">
     <div class="up-top"><h2>UPGRADER</h2></div>
-
     <div class="wheel-area">
       <div class="wheel-ring">
         <div class="wheel-bg"></div>
         <svg class="sector-svg" viewBox="0 0 220 220">
-          <circle id="sector-arc" cx="110" cy="110" r="94"
-                  fill="none" stroke="#ffd700" stroke-width="15"
-                  stroke-linecap="round"
-                  stroke-dasharray="0 590.6"
-                  transform="rotate(0 110 110)"/>
+          <circle id="sector-arc" cx="110" cy="110" r="94" fill="none" stroke="#fd0" stroke-width="15" stroke-linecap="round" stroke-dasharray="0 590.6"/>
         </svg>
         <div class="needle" id="needle"></div>
         <div class="wheel-center">
@@ -34,7 +125,6 @@ grid" id="case-grid"></div>
         </div>
       </div>
     </div>
-
     <div class="up-panels">
       <div class="up-panel">
         <div class="panel-title">Выберите скин для использования</div>
@@ -45,27 +135,17 @@ grid" id="case-grid"></div>
         <div class="slot" id="slot-target"><div>Нажми на скин справа внизу</div></div>
       </div>
     </div>
-
     <div class="improve-bar" id="improve-bar">Улучшить</div>
-
     <div class="chance-row">
       <button class="chance-btn" data-chance="10">10%</button>
       <button class="chance-btn" data-chance="25">25%</button>
       <button class="chance-btn active" data-chance="50">50%</button>
       <button class="chance-btn" data-chance="75">75%</button>
     </div>
-
     <div class="up-lists">
-      <div class="list-box">
-        <h3>Мои скины</h3>
-        <div class="skin-grid" id="my-skins"></div>
-      </div>
-      <div class="list-box">
-        <h3>Выберите скин</h3>
-        <div class="skin-grid" id="target-skins"></div>
-      </div>
+      <div class="list-box"><h3>Мои скины</h3><div class="skin-grid" id="my-skins"></div></div>
+      <div class="list-box"><h3>Выберите скин</h3><div class="skin-grid" id="target-skins"></div></div>
     </div>
-
     <div class="up-result" id="up-result">Выбери скин и цель</div>
   </div>
 </div>
@@ -73,620 +153,207 @@ grid" id="case-grid"></div>
 <div class="toast" id="toast"></div>
 
 <script>
-// ---------- Звук ----------
-let audioCtx = null;
-function initAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-}
-function playTone(freq, dur, type='sine', vol=0.15) {
-  try {
-    initAudio();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
-  } catch(e) {}
-}
-function sfxClick() { playTone(900, 0.04, 'square', 0.07); }
-function sfxTick() { playTone(620, 0.025, 'square', 0.06); }
-function sfxWin() {
-  playTone(523, 0.15, 'triangle', 0.2);
-  setTimeout(() => playTone(659, 0.15, 'triangle', 0.2), 120);
-  setTimeout(() => playTone(784, 0.25, 'triangle', 0.2), 240);
-}
-function sfxLose() {
-  playTone(220, 0.2, 'sawtooth', 0.15);
-  setTimeout(() => playTone(150, 0.3, 'sawtooth', 0.15), 150);
-}
+let audioCtx=null;
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
+function tone(f,d,t='sine',v=.15){try{initAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+const sfxClick=()=>tone(900,.04,'square',.07);
+const sfxTick=()=>tone(620,.025,'square',.06);
+const sfxWin=()=>{tone(523,.15,'triangle',.2);setTimeout(()=>tone(659,.15,'triangle',.2),120);setTimeout(()=>tone(784,.25,'triangle',.2),240)};
+const sfxLose=()=>{tone(220,.2,'sawtooth',.15);setTimeout(()=>tone(150,.3,'sawtooth',.15),150)};
 
-// ---------- Тип оружия ----------
-function weaponType(name) {
-  const n = name.toLowerCase();
-  if (n.includes('керамбит') || n.includes('бабочк') || n.includes('байонет') || n.includes('охотничий') || n.includes('флип') || n.includes('тычковый') || n.includes('штык') || n.includes('нож') || n.includes('m9')) return 'knife';
-  if (n.includes('перчатк')) return 'gloves';
-  if (n.includes('awp')) return 'awp';
-  if (n.includes('usp') || n.includes('glock') || n.includes('desert') || n.includes('p250') || n.includes('tec-9') || n.includes('five-seven') || n.includes('p2000') || n.includes('cz75') || n.includes('r8')) return 'pistol';
-  if (n.includes('mp9') || n.includes('mp7') || n.includes('mac-10') || n.includes('ump') || n.includes('p90') || n.includes('mp5') || n.includes('pp-bizon')) return 'smg';
-  if (n.includes('nova') || n.includes('mag-7') || n.includes('sawed') || n.includes('xm1014')) return 'shotgun';
+function wType(n){
+  n=n.toLowerCase();
+  if(/(керамбит|бабочк|байонет|охотничий|флип|тычковый|штык|нож|m9)/.test(n))return 'knife';
+  if(/перчатк/.test(n))return 'gloves';
+  if(/awp/.test(n))return 'awp';
+  if(/(usp|glock|desert|p250|tec-9|five-seven|p2000|cz75|r8)/.test(n))return 'pistol';
+  if(/(mp9|mp7|mac-10|ump|p90|mp5|bizon)/.test(n))return 'smg';
+  if(/(nova|mag-7|sawed|xm1014)/.test(n))return 'shotgun';
   return 'rifle';
 }
 
-// ---------- Детальная картинка скина ----------
-function makeSkinSVG(skin) {
-  const rarity = skin.price >= 2000 ? '#ffd700'
-    : skin.price >= 800 ? '#ff7b00'
-    : skin.price >= 250 ? '#bc8cff'
-    : skin.price >= 80  ? '#58a6ff'
-    : '#3fb950';
-  const name = skin.name.replace(/^★\s*/, '').replace(/</g, '&lt;');
-  const parts = name.split('|');
-  const weapon = (parts[0] || '').trim();
-  const finish = (parts[1] || '').trim();
-  const type = weaponType(skin.name);
-
-  let shape = '';
-  if (type === 'knife') {
-    shape = `<g transform="translate(38,32)">
-      <path d="M8 40 Q40 14 108 20 L118 28 L104 34 Q58 38 36 48 L14 48 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <path d="M0 40 L20 36 L24 48 L4 52 Z" fill="${rarity}" opacity="0.9"/>
-      <circle cx="14" cy="44" r="2.5" fill="#0b1017"/>
-      <path d="M40 24 Q70 20 100 24" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
-    </g>`;
-  } else if (type === 'gloves') {
-    shape = `<g transform="translate(50,26)">
-      <path d="M12 18 Q20 10 32 12 L34 52 L14 54 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <path d="M36 10 Q46 4 56 10 L58 52 L38 54 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <path d="M60 16 Q70 10 80 16 L82 52 L62 54 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <path d="M8 50 Q45 44 86 52 L88 64 Q45 68 6 62 Z" fill="${rarity}" opacity="0.85"/>
-      <path d="M16 24 L26 26 M40 18 L50 20 M64 24 L74 26" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
-    </g>`;
-  } else if (type === 'pistol') {
-    shape = `<g transform="translate(62,36)">
-      <path d="M0 18 L70 18 L78 26 L30 28 L22 56 L10 56 L16 30 L0 30 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <rect x="30" y="28" width="10" height="18" rx="2" fill="${rarity}" opacity="0.85"/>
-      <path d="M8 20 L64 20" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
-      <circle cx="58" cy="23" r="2" fill="#0b1017"/>
-    </g>`;
-  } else if (type === 'awp') {
-    shape = `<g transform="translate(20,36)">
-      <path d="M0 20 L120 20 L140 26 L140 30 L118 30 L110 38 L30 38 L22 58 L8 58 L14 38 L0 38 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <rect x="44" y="8" width="46" height="10" rx="2" fill="${rarity}" opacity="0.85"/>
-      <rect x="52" y="4" width="12" height="16" rx="2" fill="#0b1017" stroke="${rarity}" stroke-width="2"/>
-      <rect x="74" y="38" width="12" height="18" rx="2" fill="${rarity}" opacity="0.85"/>
-      <path d="M10 24 L112 24" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
-    </g>`;
-  } else if (type === 'smg') {
-    shape = `<g transform="translate(40,38)">
-      <rect x="0" y="14" width="86" height="20" rx="4" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <rect x="24" y="34" width="12" height="20" rx="2" fill="${rarity}" opacity="0.85"/>
-      <rect x="60" y="34" width="16" height="24" rx="2" fill="${rarity}" opacity="0.75"/>
-      <rect x="10" y="8" width="26" height="8" rx="2" fill="${rarity}" opacity="0.85"/>
-      <path d="M6 18 L78 18" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
-    </g>`;
-  } else if (type === 'shotgun') {
-    shape = `<g transform="translate(30,38)">
-      <rect x="0" y="14" width="116" height="12" rx="3" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <rect x="0" y="26" width="116" height="8" rx="3" fill="${rarity}" opacity="0.7"/>
-      <rect x="12" y="34" width="18" height="16" rx="2" fill="${rarity}" opacity="0.85"/>
-      <rect x="38" y="34" width="12" height="12" rx="2" fill="${rarity}" opacity="0.75"/>
-      <path d="M8 18 L108 18" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
-    </g>`;
-  } else {
-    shape = `<g transform="translate(24,38)">
-      <path d="M0 20 L94 20 L110 10 L166 10 L166 24 L114 24 L100 36 L24 36 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
-      <rect x="116" y="24" width="20" height="18" rx="2" fill="${rarity}" opacity="0.85"/>
-      <path d="M86 12 L110 10" stroke="${rarity}" stroke-width="3"/>
-      <circle cx="88" cy="22" r="3.5" fill="#0b1017"/>
-      <path d="M8 20 L152 20" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
-    </g>`;
-  }
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#1c2636"/>
-        <stop offset="100%" stop-color="#0a0f16"/>
-      </linearGradient>
-      <linearGradient id="gun" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="${rarity}" stop-opacity="0.98"/>
-        <stop offset="100%" stop-color="${rarity}" stop-opacity="0.3"/>
-      </linearGradient>
-      <radialGradient id="glow" cx="50%" cy="45%" r="55%">
-        <stop offset="0%" stop-color="${rarity}" stop-opacity="0.22"/>
-        <stop offset="100%" stop-color="${rarity}" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="220" height="130" fill="url(#bg)"/>
-    <rect width="220" height="130" fill="url(#glow)"/>
-    <rect x="0" y="118" width="220" height="12" fill="${rarity}"/>
-    ${shape}
-    <text x="110" y="18" fill="${rarity}" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle">${weapon}</text>
-    <text x="110" y="108" fill="#c9d1d9" font-family="sans-serif" font-size="8" text-anchor="middle">${finish}</text>
-  </svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+function skinSVG(s){
+  const r=s.price>=2000?'#fd0':s.price>=800?'#f80':s.price>=250?'#c8f':s.price>=80?'#58a6ff':'#3fb950';
+  const nm=s.name.replace(/^★\s*/,'').replace(/</g,'&lt;'),p=nm.split('|'),w=(p[0]||'').trim(),f=(p[1]||'').trim(),t=wType(s.name);
+  let sh='';
+  if(t==='knife')sh=`<g transform="translate(38,32)"><path d="M8 40Q40 14 108 20L118 28L104 34Q58 38 36 48L14 48Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><path d="M0 40L20 36L24 48L4 52Z" fill="${r}" opacity=".9"/><circle cx="14" cy="44" r="2.5" fill="#0b1017"/></g>`;
+  else if(t==='gloves')sh=`<g transform="translate(50,26)"><path d="M12 18Q20 10 32 12L34 52L14 54Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><path d="M36 10Q46 4 56 10L58 52L38 54Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><path d="M60 16Q70 10 80 16L82 52L62 54Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><path d="M8 50Q45 44 86 52L88 64Q45 68 6 62Z" fill="${r}" opacity=".85"/></g>`;
+  else if(t==='pistol')sh=`<g transform="translate(62,36)"><path d="M0 18L70 18L78 26L30 28L22 56L10 56L16 30L0 30Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><rect x="30" y="28" width="10" height="18" rx="2" fill="${r}" opacity=".85"/><circle cx="58" cy="23" r="2" fill="#0b1017"/></g>`;
+  else if(t==='awp')sh=`<g transform="translate(20,36)"><path d="M0 20L120 20L140 26L140 30L118 30L110 38L30 38L22 58L8 58L14 38L0 38Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><rect x="44" y="8" width="46" height="10" rx="2" fill="${r}" opacity=".85"/><rect x="52" y="4" width="12" height="16" rx="2" fill="#0b1017" stroke="${r}" stroke-width="2"/><rect x="74" y="38" width="12" height="18" rx="2" fill="${r}" opacity=".85"/></g>`;
+  else if(t==='smg')sh=`<g transform="translate(40,38)"><rect x="0" y="14" width="86" height="20" rx="4" fill="url(#g)" stroke="${r}" stroke-width="2"/><rect x="24" y="34" width="12" height="20" rx="2" fill="${r}" opacity=".85"/><rect x="60" y="34" width="16" height="24" rx="2" fill="${r}" opacity=".75"/><rect x="10" y="8" width="26" height="8" rx="2" fill="${r}" opacity=".85"/></g>`;
+  else if(t==='shotgun')sh=`<g transform="translate(30,38)"><rect x="0" y="14" width="116" height="12" rx="3" fill="url(#g)" stroke="${r}" stroke-width="2"/><rect x="0" y="26" width="116" height="8" rx="3" fill="${r}" opacity=".7"/><rect x="12" y="34" width="18" height="16" rx="2" fill="${r}" opacity=".85"/></g>`;
+  else sh=`<g transform="translate(24,38)"><path d="M0 20L94 20L110 10L166 10L166 24L114 24L100 36L24 36Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><rect x="116" y="24" width="20" height="18" rx="2" fill="${r}" opacity=".85"/><path d="M86 12L110 10" stroke="${r}" stroke-width="3"/><circle cx="88" cy="22" r="3.5" fill="#0b1017"/></g>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2636"/><stop offset="1" stop-color="#0a0f16"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${r}" stop-opacity=".98"/><stop offset="1" stop-color="${r}" stop-opacity=".3"/></linearGradient><radialGradient id="gl" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="${r}" stop-opacity=".22"/><stop offset="1" stop-color="${r}" stop-opacity="0"/></radialGradient></defs><rect width="220" height="130" fill="url(#b)"/><rect width="220" height="130" fill="url(#gl)"/><rect y="118" width="220" height="12" fill="${r}"/>${sh}<text x="110" y="18" fill="${r}" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle">${w}</text><text x="110" y="108" fill="#c9d1d9" font-family="sans-serif" font-size="8" text-anchor="middle">${f}</text></svg>`);
 }
 
-// ---------- Картинка кейса ----------
-function makeCaseSVG(c) {
-  const palette = {
-    blue:   ['#1f6feb', '#0d2b4a'],
-    purple: ['#bc8cff', '#2a1a44'],
-    orange: ['#ff8c00', '#4a2a0d'],
-    gold:   ['#ffd700', '#4a3d0d'],
-    green:  ['#3fb950', '#0d3a1a'],
-    red:    ['#f85149', '#4a1210'],
-    cyan:   ['#39c5cf', '#0d3a3d']
-  }[c.palette] || ['#ffd700', '#222'];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="170">
-    <defs>
-      <linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${palette[1]}"/>
-        <stop offset="100%" stop-color="#070b10"/>
-      </linearGradient>
-      <radialGradient id="glow" cx="50%" cy="40%" r="60%">
-        <stop offset="0%" stop-color="${palette[0]}" stop-opacity="0.4"/>
-        <stop offset="100%" stop-color="${palette[0]}" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="280" height="170" fill="url(#c)"/>
-    <rect width="280" height="170" fill="url(#glow)"/>
-    <rect x="36" y="38" width="208" height="82" rx="10" fill="#090e15" stroke="${palette[0]}" stroke-width="4"/>
-    <rect x="36" y="38" width="208" height="22" rx="10" fill="${palette[0]}" opacity="0.9"/>
-    <rect x="36" y="60" width="208" height="3" fill="${palette[0]}" opacity="0.5"/>
-    <rect x="58" y="68" width="26" height="14" rx="3" fill="${palette[0]}" opacity="0.8"/>
-    <rect x="196" y="68" width="26" height="14" rx="3" fill="${palette[0]}" opacity="0.8"/>
-    <circle cx="140" cy="88" r="17" fill="none" stroke="${palette[0]}" stroke-width="4"/>
-    <path d="M130 88 L150 88 M140 78 L140 98" stroke="${palette[0]}" stroke-width="4"/>
-    <path d="M50 50 L230 50" stroke="#fff" stroke-opacity="0.25" stroke-width="3"/>
-    <text x="140" y="152" fill="${palette[0]}" font-family="sans-serif" font-size="14" font-weight="900" text-anchor="middle">${c.name.toUpperCase()}</text>
-  </svg>`;
-  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+const PAL={blue:['#1f6feb','#0d2b4a'],purple:['#c8f','#2a1a44'],orange:['#f80','#4a2a0d'],gold:['#fd0','#4a3d0d'],green:['#3fb950','#0d3a1a'],red:['#f85149','#4a1210'],cyan:['#39c5cf','#0d3a3d']};
+function caseSVG(c){
+  const P=PAL[c.palette]||['#fd0','#222'];
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="170"><defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P[1]}"/><stop offset="1" stop-color="#070b10"/></linearGradient><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="${P[0]}" stop-opacity=".4"/><stop offset="1" stop-color="${P[0]}" stop-opacity="0"/></radialGradient></defs><rect width="280" height="170" fill="url(#c)"/><rect width="280" height="170" fill="url(#g)"/><rect x="36" y="38" width="208" height="82" rx="10" fill="#090e15" stroke="${P[0]}" stroke-width="4"/><rect x="36" y="38" width="208" height="22" rx="10" fill="${P[0]}" opacity=".9"/><rect x="58" y="68" width="26" height="14" rx="3" fill="${P[0]}" opacity=".8"/><rect x="196" y="68" width="26" height="14" rx="3" fill="${P[0]}" opacity=".8"/><circle cx="140" cy="88" r="17" fill="none" stroke="${P[0]}" stroke-width="4"/><path d="M130 88L150 88M140 78L140 98" stroke="${P[0]}" stroke-width="4"/><text x="140" y="152" fill="${P[0]}" font-family="sans-serif" font-size="14" font-weight="900" text-anchor="middle">${c.name.toUpperCase()}</text></svg>`);
 }
 
-// ---------- Генерация 500 скинов ----------
-const WEAPONS_RIFLE = ['AK-47','M4A4','M4A1-S','FAMAS','Galil AR','SG 553','AUG'];
-const WEAPONS_PISTOL = ['Glock-18','USP-S','P250','Desert Eagle','Five-SeveN','Tec-9','CZ75-Auto','R8 Revolver','P2000'];
-const WEAPONS_SMG = ['MP9','MAC-10','MP7','UMP-45','P90','PP-Bizon','MP5-SD'];
-const WEAPONS_SHOTGUN = ['Nova','MAG-7','XM1014','Sawed-Off'];
-const WEAPONS_SNIPER = ['AWP','SSG 08','SCAR-20','G3SG1'];
-const WEAPONS_KNIFE = ['Керамбит','Бабочка','M9 Байонет','Байонет','Охотничий нож','Флип-нож','Тычковый нож','Штык-нож','Нож-бабочка'];
-const WEAPONS_GLOVES = ['Перчатки Спорт','Перчатки Кожа','Перчатки Война','Перчатки Тактик','Перчатки Драйв','Перчатки Гидра','Перчатки Амфибия','Перчатки Брак'];
-const FINISHES = ['Атлант','Световой короб','Шлак','Катастрофа','Моторизованный','Штурм','Шиповник','Улыбнись','Земля','Водоем','Владыка Этча','Гибрид','Block-18','Убийца','Слизь','Кибербезопасность','Магматик','Кобальт','Азия','Полоса','Чёрный лотос','Хромированная пушка','Наследие','Олимп','Неонуар','Красная линия','Вой','Код Красный','Орион','Водный элемент','Азимов','Точка','Окаменелость','Ледяное сердце','Пламя','Рука','Градиент','Резня','Спорт','Убийство','Волны','Яркость','Рубин','Сапфир','Изумруд','Кожа','Война','Амфибия','Брак','Драйв','Гидра','Тактик'];
+const RIFLE=['AK-47','M4A4','M4A1-S','FAMAS','Galil AR','SG 553','AUG'],PIST=['Glock-18','USP-S','P250','Desert Eagle','Five-SeveN','Tec-9','CZ75-Auto','R8 Revolver','P2000'],SMG=['MP9','MAC-10','MP7','UMP-45','P90','PP-Bizon','MP5-SD'],SHOT=['Nova','MAG-7','XM1014','Sawed-Off'],SNIP=['AWP','SSG 08','SCAR-20','G3SG1'],KNIFE=['Керамбит','Бабочка','M9 Байонет','Байонет','Охотничий нож','Флип-нож','Тычковый нож','Штык-нож','Нож-бабочка'],GLOVE=['Перчатки Спорт','Перчатки Кожа','Перчатки Война','Перчатки Тактик','Перчатки Драйв','Перчатки Гидра','Перчатки Амфибия','Перчатки Брак'];
+const FIN=['Атлант','Световой короб','Шлак','Катастрофа','Моторизованный','Штурм','Шиповник','Улыбнись','Земля','Водоем','Владыка Этча','Гибрид','Block-18','Убийца','Слизь','Кибербезопасность','Магматик','Кобальт','Азия','Полоса','Чёрный лотос','Хромированная пушка','Наследие','Олимп','Неонуар','Красная линия','Вой','Код Красный','Орион','Водный элемент','Азимов','Точка','Окаменелость','Ледяное сердце','Пламя','Рука','Градиент','Резня','Спорт','Убийство','Волны','Яркость','Рубин','Сапфир','Изумруд','Кожа','Война','Амфибия','Брак','Драйв','Гидра','Тактик'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
-function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-function generateSkins() {
-  const arr = [];
-  let id = 1;
-  // 500 скинов: 100 ножей/перчаток в конце, остальные — оружие
-  const total = 500;
-  const specialStart = 420;
-
-  for (let i = 0; i < total; i++) {
-    let weapon, type, basePrice;
-    if (i >= specialStart) {
-      // ножи и перчатки
-      if (i % 2 === 0) { weapon = rnd(WEAPONS_KNIFE); type='knife'; basePrice = 950 + (i - specialStart) * 35; }
-      else { weapon = rnd(WEAPONS_GLOVES); type='gloves'; basePrice = 800 + (i - specialStart) * 30; }
-    } else if (i < 140) {
-      weapon = rnd(WEAPONS_RIFLE); type='rifle'; basePrice = 5 + (i % 35) * 4;
-    } else if (i < 240) {
-      weapon = rnd(WEAPONS_PISTOL); type='pistol'; basePrice = 10 + (i % 30) * 5;
-    } else if (i < 320) {
-      weapon = rnd(WEAPONS_SMG); type='smg'; basePrice = 12 + (i % 25) * 6;
-    } else if (i < 370) {
-      weapon = rnd(WEAPONS_SHOTGUN); type='shotgun'; basePrice = 15 + (i % 20) * 7;
-    } else if (i < 420) {
-      weapon = rnd(WEAPONS_SNIPER); type='awp'; basePrice = 25 + (i % 25) * 12;
-    }
-
-    const finish = rnd(FINISHES);
-    const isStar = type === 'knife' || type === 'gloves';
-    const name = `${isStar ? '★ ' : ''}${weapon} | ${finish}`;
-    // чтобы цены росли к концу
-    const price = Math.round(basePrice * (1 + i / 600) + Math.random() * basePrice * 0.4);
-    arr.push({
-      id: 'sk' + i,
-      name,
-      price: Math.max(3, price),
-      case: null
-    });
-  }
-  return arr;
+const SKINS=[];
+for(let i=0;i<500;i++){
+  let w,t,b;
+  if(i>=420){if(i%2){w=rnd(GLOVE);t='gloves';b=800+(i-420)*30}else{w=rnd(KNIFE);t='knife';b=950+(i-420)*35}}
+  else if(i<140){w=rnd(RIFLE);t='rifle';b=5+(i%35)*4}
+  else if(i<240){w=rnd(PIST);t='pistol';b=10+(i%30)*5}
+  else if(i<320){w=rnd(SMG);t='smg';b=12+(i%25)*6}
+  else if(i<370){w=rnd(SHOT);t='shotgun';b=15+(i%20)*7}
+  else{w=rnd(SNIP);t='awp';b=25+(i%25)*12}
+  const star=t==='knife'||t==='gloves';
+  SKINS.push({id:'sk'+i,name:(star?'★ ':'')+w+' | '+rnd(FIN),price:Math.max(3,Math.round(b*(1+i/600)+Math.random()*b*.4)),case:null});
 }
 
-const SKINS = generateSkins();
-
-// ---------- 15 кейсов ----------
-const CASE_DEFS = [
-  { name:'Кейс «Разлом»', palette:'blue', price:50 },
-  { name:'Кейс «Оружие»', palette:'blue', price:80 },
-  { name:'Кейс «Спектр»', palette:'purple', price:120 },
-  { name:'Кейс «Воспоминаний»', palette:'purple', price:160 },
-  { name:'Кейс «Хрома»', palette:'cyan', price:220 },
-  { name:'Кейс «Горизонт»', palette:'green', price:300 },
-  { name:'Кейс «Змеиная атака»', palette:'green', price:380 },
-  { name:'Кейс «Гамма»', palette:'orange', price:500 },
-  { name:'Кейс «Красная линия»', palette:'red', price:650 },
-  { name:'Кейс «Револьвер»', palette:'orange', price:800 },
-  { name:'Кейс «Ледяной»', palette:'cyan', price:1000 },
-  { name:'Кейс «Дракон»', palette:'gold', price:1400 },
-  { name:'Кейс «Призрак»', palette:'purple', price:1800 },
-  { name:'Кейс «Огненный»', palette:'red', price:2400 },
-  { name:'Кейс «Легенда»', palette:'gold', price:3000 },
-];
-
-// распределяем скины по кейсам (каждый кейс получает ~33 скина, последние — ножи)
-const CASES = CASE_DEFS.map((cd, idx) => {
-  const start = Math.floor(idx * (420 / 15));
-  const end = Math.floor((idx + 1) * (420 / 15));
-  const core = [];
-  for (let i = start; i < end && i < 420; i++) core.push(SKINS[i].id);
-  // в дорогие кейсы добавляем пару ножей
-  if (idx >= 10) {
-    const kn = Math.floor((idx - 10) * 8);
-    for (let k = 0; k < 8; k++) core.push(SKINS[420 + ((kn + k) % 80)].id);
-  }
-  return {
-    id: 'case' + idx,
-    name: cd.name,
-    palette: cd.palette,
-    price: cd.price,
-    skins: core
-  };
+const CASE_DEFS=[['Кейс «Разлом»','blue',50],['Кейс «Оружие»','blue',80],['Кейс «Спектр»','purple',120],['Кейс «Воспоминаний»','purple',160],['Кейс «Хрома»','cyan',220],['Кейс «Горизонт»','green',300],['Кейс «Змеиная атака»','green',380],['Кейс «Гамма»','orange',500],['Кейс «Красная линия»','red',650],['Кейс «Револьвер»','orange',800],['Кейс «Ледяной»','cyan',1000],['Кейс «Дракон»','gold',1400],['Кейс «Призрак»','purple',1800],['Кейс «Огненный»','red',2400],['Кейс «Легенда»','gold',3000]];
+const CASES=CASE_DEFS.map(([name,palette,price],idx)=>{
+  const s=Math.floor(idx*28),e=Math.floor((idx+1)*28),core=[];
+  for(let i=s;i<e&&i<420;i++)core.push(SKINS[i].id);
+  if(idx>=10){const kn=(idx-10)*8;for(let k=0;k<8;k++)core.push(SKINS[420+((kn+k)%80)].id)}
+  return{id:'case'+idx,name,palette,price,skins:core};
 });
 
-// ---------- Состояние ----------
-let balance = 10000;
-let inventory = [];
-let currentCase = null;
-let spinning = false;
-let selectedMySkin = null;
-let selectedTargetSkin = null;
-let selectedChance = 50;
-let needleAngle = 0;
-let wheelSpinning = false;
+let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=50,needleAngle=0,wheelSpinning=false;
+const $=id=>document.getElementById(id),getSkin=id=>SKINS.find(s=>s.id===id);
+const updBal=()=>$('balance').textContent=balance;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
-const $ = id => document.getElementById(id);
-const getSkin = id => SKINS.find(s => s.id === id);
-const skinImg = s => makeSkinSVG(s);
-
-function updateBalance() { $('balance').textContent = balance; }
-
-function toast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
-
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    tab.classList.add('active');
-    $('view-' + tab.dataset.view).classList.add('active');
-  };
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  t.classList.add('active');$('view-'+t.dataset.view).classList.add('active');
 });
 
-function renderCases() {
-  const grid = $('case-grid');
-  grid.innerHTML = '';
-  CASES.forEach(c => {
-    const el = document.createElement('div');
-    el.className = 'case-card';
-    el.innerHTML = `
-      <img src="${makeCaseSVG(c)}" alt="">
-      <div class="name">${c.name}</div>
-      <div class="price">${c.price} ₽</div>
-    `;
-    el.onclick = () => openCase(c);
-    grid.appendChild(el);
+function renderCases(){
+  const g=$('case-grid');g.innerHTML='';
+  CASES.forEach(c=>{
+    const el=document.createElement('div');el.className='case-card';
+    el.innerHTML=`<img src="${caseSVG(c)}" alt=""><div class="name">${c.name}</div><div class="price">${c.price} ₽</div>`;
+    el.onclick=()=>openCase(c);g.appendChild(el);
   });
 }
 
-function openCase(c) {
-  currentCase = c;
-  $('case-grid').style.display = 'none';
-  $('case-play').style.display = 'block';
-  $('case-title').textContent = `Кейс: ${c.name} — ${c.price} ₽`;
-  $('case-result').textContent = 'Нажми «Открыть кейс»';
-  const track = $('roulette-track');
-  track.style.transition = 'none';
-  track.style.transform = 'translateX(0)';
-  track.innerHTML = '';
-  $('spin-btn').disabled = false;
+function openCase(c){
+  currentCase=c;$('case-grid').style.display='none';$('case-play').style.display='block';
+  $('case-title').textContent=`Кейс: ${c.name} — ${c.price} ₽`;$('case-result').textContent='Нажми «Открыть кейс»';
+  const tr=$('roulette-track');tr.style.transition='none';tr.style.transform='translateX(0)';tr.innerHTML='';$('spin-btn').disabled=false;
+}
+$('back-btn').onclick=()=>{$('case-grid').style.display='grid';$('case-play').style.display='none';currentCase=null};
+
+function startTicks(track,toX,dur){
+  initAudio();let last=-1;const t0=performance.now();
+  (function f(now){
+    const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),x=toX*e;
+    const idx=Math.floor((-x+track.parentElement.offsetWidth/2)/138);
+    if(idx!==last){last=idx;sfxTick()}
+    if(p<1)requestAnimationFrame(f);
+  })(performance.now());
 }
 
-$('back-btn').onclick = () => {
-  $('case-grid').style.display = 'grid';
-  $('case-play').style.display = 'none';
-  currentCase = null;
+$('spin-btn').onclick=()=>{
+  if(!currentCase||spinning)return;
+  if(balance<currentCase.price){toast('Недостаточно средств');return}
+  spinning=true;balance-=currentCase.price;updBal();$('spin-btn').disabled=true;$('case-result').textContent='Крутим...';
+  const tr=$('roulette-track');tr.innerHTML='';tr.style.transition='none';tr.style.transform='translateX(0)';
+  const WI=32,pool=currentCase.skins.map(getSkin),win=pool[Math.floor(Math.random()*pool.length)];
+  for(let i=0;i<40;i++){
+    const sk=i===WI?win:pool[Math.floor(Math.random()*pool.length)];
+    const el=document.createElement('div');el.className='roulette-item';
+    el.innerHTML=`<img src="${skinSVG(sk)}" alt=""><div class="r-name">${sk.name}</div>`;tr.appendChild(el);
+  }
+  void tr.offsetWidth;
+  const it=tr.children[WI],wrap=tr.parentElement.offsetWidth,cx=it.offsetLeft+it.offsetWidth/2,toX=-(cx-wrap/2)+(Math.random()*40-20);
+  const a=tr.animate([{transform:'translateX(0)'},{transform:`translateX(${toX}px)`}],{duration:5000,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  startTicks(tr,toX,5000);
+  a.finished.then(()=>{
+    tr.children[WI].classList.add('win');balance+=win.price;inventory.push(win.id);updBal();renderUp();sfxWin();
+    $('case-result').innerHTML=`<img src="${skinSVG(win)}" alt=""><span>Выпало: <b>${win.name}</b> — <span style="color:#fd0">+${win.price} ₽</span></span>`;
+    spinning=false;$('spin-btn').disabled=false;
+  }).catch(()=>{balance+=win.price;inventory.push(win.id);updBal();renderUp();spinning=false;$('spin-btn').disabled=false});
 };
 
-// Тики по границам между скинами во время анимации
-function startBoundaryTicks(track, fromX, toX, duration) {
-  initAudio();
-  let lastIndex = -1;
-  const t0 = performance.now();
-  function frame(now) {
-    const p = Math.min(1, (now - t0) / duration);
-    const eased = 1 - Math.pow(1 - p, 3);
-    const x = fromX + (toX - fromX) * eased;
-    // текущий индекс элемента под стрелкой:
-    const centerPos = -x + track.parentElement.offsetWidth / 2;
-    // Вычисляем границу: каждый элемент = 130 + 8 = 138px
-    const itemStep = 138;
-    const idx = Math.floor((centerPos - 10 + 5) / itemStep);
-    if (idx !== lastIndex) {
-      lastIndex = idx;
-      sfxTick();
-    }
-    if (p < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
+function renderUp(){renderMy();renderTg();renderSlots();updSector()}
 
-$('spin-btn').onclick = () => {
-  if (!currentCase || spinning) return;
-  if (balance < currentCase.price) { toast('Недостаточно средств'); return; }
-
-  spinning = true;
-  balance -= currentCase.price;
-  updateBalance();
-  $('spin-btn').disabled = true;
-  $('case-result').textContent = 'Крутим...';
-
-  const track = $('roulette-track');
-  track.innerHTML = '';
-  track.style.transition = 'none';
-  track.style.transform = 'translateX(0)';
-
-  const WIN_INDEX = 32;
-  const pool = currentCase.skins.map(getSkin);
-  const winner = pool[Math.floor(Math.random() * pool.length)];
-
-  for (let i = 0; i < 40; i++) {
-    const skin = i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)];
-    const el = document.createElement('div');
-    el.className = 'roulette-item';
-    el.innerHTML = `<img src="${skinImg(skin)}" alt=""><div class="r-name">${skin.name}</div>`;
-    track.appendChild(el);
-  }
-
-  void track.offsetWidth;
-
-  const itemEl = track.children[WIN_INDEX];
-  const wrapWidth = track.parentElement.offsetWidth;
-  const center = itemEl.offsetLeft + itemEl.offsetWidth / 2;
-  const toX = -(center - wrapWidth / 2) + (Math.random() * 40 - 20);
-
-  const anim = track.animate(
-    [{ transform: 'translateX(0px)' }, { transform: `translateX(${toX}px)` }],
-    { duration: 5000, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }
-  );
-
-  startBoundaryTicks(track, 0, toX, 5000);
-
-  anim.finished.then(() => {
-    track.children[WIN_INDEX].classList.add('win');
-    balance += winner.price;
-    inventory.push(winner.id);
-    updateBalance();
-    renderUpgrader();
-    sfxWin();
-    $('case-result').innerHTML =
-      `<img src="${skinImg(winner)}" alt=""><span>Выпало: <b>${winner.name}</b> — <span style="color:#ffd700">+${winner.price} ₽</span></span>`;
-    spinning = false;
-    $('spin-btn').disabled = false;
-  }).catch(() => {
-    balance += winner.price;
-    inventory.push(winner.id);
-    updateBalance();
-    renderUpgrader();
-    $('case-result').innerHTML =
-      `<img src="${skinImg(winner)}" alt=""><span>Выпало: <b>${winner.name}</b> — <span style="color:#ffd700">+${winner.price} ₽</span></span>`;
-    spinning = false;
-    $('spin-btn').disabled = false;
-  });
-};
-
-function renderUpgrader() {
-  renderMySkins();
-  renderTargetSkins();
-  renderSlots();
-  updateSector();
-}
-
-function renderMySkins() {
-  const box = $('my-skins');
-  box.innerHTML = '';
-  if (inventory.length === 0) {
-    box.innerHTML = '<div class="empty-note" style="grid-column:1/-1;">Инвентарь пуст. Открой кейс.</div>';
-    return;
-  }
-  const counts = {};
-  inventory.forEach(id => counts[id] = (counts[id] || 0) + 1);
-  Object.keys(counts).forEach(id => {
-    const s = getSkin(id);
-    if (!s) return;
-    const el = document.createElement('div');
-    el.className = 'skin-card' + (selectedMySkin === id ? ' selected' : '');
-    el.innerHTML = `
-      ${counts[id] > 1 ? `<div class="sc-count">×${counts[id]}</div>` : ''}
-      <img src="${skinImg(s)}" alt="">
-      <div class="sc-name">${s.name}</div>
-      <div class="sc-price">${s.price} ₽</div>
-    `;
-    el.onclick = () => {
-      selectedMySkin = id;
-      sfxClick();
-      renderMySkins();
-      renderSlots();
-      checkReady();
-    };
-    box.appendChild(el);
+function renderMy(){
+  const b=$('my-skins');b.innerHTML='';
+  if(!inventory.length){b.innerHTML='<div class="empty-note" style="grid-column:1/-1">Инвентарь пуст. Открой кейс.</div>';return}
+  const cnt={};inventory.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  Object.keys(cnt).forEach(id=>{
+    const s=getSkin(id);if(!s)return;
+    const el=document.createElement('div');el.className='skin-card'+(selMy===id?' selected':'');
+    el.innerHTML=`${cnt[id]>1?`<div class="sc-count">×${cnt[id]}</div>`:''}<img src="${skinSVG(s)}" alt=""><div class="sc-name">${s.name}</div><div class="sc-price">${s.price} ₽</div>`;
+    el.onclick=()=>{selMy=id;sfxClick();renderMy();renderSlots();checkReady()};b.appendChild(el);
   });
 }
 
-function renderTargetSkins() {
-  const box = $('target-skins');
-  box.innerHTML = '';
-  // Показываем все 500, но сортируем по цене
-  const sorted = [...SKINS].sort((a,b) => a.price - b.price);
-  sorted.forEach(s => {
-    const el = document.createElement('div');
-    el.className = 'skin-card' + (selectedTargetSkin === s.id ? ' selected' : '');
-    el.innerHTML = `
-      <img src="${skinImg(s)}" alt="">
-      <div class="sc-name">${s.name}</div>
-      <div class="sc-price">${s.price} ₽</div>
-    `;
-    el.onclick = () => {
-      selectedTargetSkin = s.id;
-      sfxClick();
-      renderTargetSkins();
-      renderSlots();
-      checkReady();
-    };
-    box.appendChild(el);
+function renderTg(){
+  const b=$('target-skins');b.innerHTML='';
+  [...SKINS].sort((x,y)=>x.price-y.price).forEach(s=>{
+    const el=document.createElement('div');el.className='skin-card'+(selTg===s.id?' selected':'');
+    el.innerHTML=`<img src="${skinSVG(s)}" alt=""><div class="sc-name">${s.name}</div><div class="sc-price">${s.price} ₽</div>`;
+    el.onclick=()=>{selTg=s.id;sfxClick();renderTg();renderSlots();checkReady()};b.appendChild(el);
   });
 }
 
-function renderSlots() {
-  const mySlot = $('slot-my');
-  const tgSlot = $('slot-target');
-
-  if (selectedMySkin && inventory.includes(selectedMySkin)) {
-    const s = getSkin(selectedMySkin);
-    mySlot.className = 'slot filled';
-    mySlot.innerHTML = `<img src="${skinImg(s)}" alt=""><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`;
-  } else {
-    mySlot.className = 'slot';
-    mySlot.innerHTML = '<div>Нажми на скин слева внизу</div>';
-  }
-
-  if (selectedTargetSkin) {
-    const s = getSkin(selectedTargetSkin);
-    tgSlot.className = 'slot filled';
-    tgSlot.innerHTML = `<img src="${skinImg(s)}" alt=""><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`;
-  } else {
-    tgSlot.className = 'slot';
-    tgSlot.innerHTML = '<div>Нажми на скин справа внизу</div>';
-  }
+function renderSlots(){
+  const m=$('slot-my'),t=$('slot-target');
+  if(selMy&&inventory.includes(selMy)){const s=getSkin(selMy);m.className='slot filled';m.innerHTML=`<img src="${skinSVG(s)}" alt=""><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}
+  else{m.className='slot';m.innerHTML='<div>Нажми на скин слева внизу</div>'}
+  if(selTg){const s=getSkin(selTg);t.className='slot filled';t.innerHTML=`<img src="${skinSVG(s)}" alt=""><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}
+  else{t.className='slot';t.innerHTML='<div>Нажми на скин справа внизу</div>'}
 }
 
-function updateSector() {
-  const arc = $('sector-arc');
-  const pct = $('wheel-pct');
-  const label = $('wheel-label');
-  const r = 94;
-  const circ = 2 * Math.PI * r;
-  const len = circ * (selectedChance / 100);
-
-  arc.setAttribute('stroke-dasharray', `${len} ${circ}`);
-  pct.textContent = selectedChance + '%';
-  label.textContent = selectedChance <= 25 ? 'низкий шанс' : selectedChance <= 50 ? 'средний шанс' : 'высокий шанс';
+function updSector(){
+  const r=94,c=2*Math.PI*r,len=c*(selCh/100);
+  $('sector-arc').setAttribute('stroke-dasharray',`${len} ${c}`);
+  $('wheel-pct').textContent=selCh+'%';
+  $('wheel-label').textContent=selCh<=25?'низкий шанс':selCh<=50?'средний шанс':'высокий шанс';
 }
 
-document.querySelectorAll('.chance-btn').forEach(btn => {
-  btn.onclick = () => {
-    if (wheelSpinning) return;
-    document.querySelectorAll('.chance-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedChance = +btn.dataset.chance;
-    sfxClick();
-    updateSector();
-    checkReady();
-  };
+document.querySelectorAll('.chance-btn').forEach(b=>b.onclick=()=>{
+  if(wheelSpinning)return;
+  document.querySelectorAll('.chance-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');selCh=+b.dataset.chance;sfxClick();updSector();checkReady();
 });
 
-function checkReady() {
-  const bar = $('improve-bar');
-  const ready = selectedMySkin && selectedTargetSkin && !wheelSpinning;
-  bar.classList.toggle('ready', !!ready);
+function checkReady(){$('improve-bar').classList.toggle('ready',!!(selMy&&selTg&&!wheelSpinning))}
+
+function spinNeedle(target){
+  const n=$('needle'),start=needleAngle,total=360*4+target,dur=4000,t0=performance.now();
+  wheelSpinning=true;checkReady();initAudio();let last=-1;
+  (function f(now){
+    const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3),a=start+(total-start)*e;
+    n.style.transform=`rotate(${a}deg)`;needleAngle=a%360;
+    const sec=Math.floor(a/30);if(sec!==last){last=sec;sfxTick()}
+    if(p<1)requestAnimationFrame(f);else{wheelSpinning=false;finishUp(a%360)}
+  })(performance.now());
 }
 
-function spinNeedle(targetAngle) {
-  const needle = $('needle');
-  const start = needleAngle;
-  const total = 360 * 4 + targetAngle;
-  const duration = 4000;
-  const t0 = performance.now();
-  wheelSpinning = true;
-  checkReady();
-
-  initAudio();
-  let lastSec = -1;
-  function frame(now) {
-    const p = Math.min(1, (now - t0) / duration);
-    const eased = 1 - Math.pow(1 - p, 3);
-    const angle = start + (total - start) * eased;
-    needle.style.transform = `rotate(${angle}deg)`;
-    needleAngle = angle % 360;
-    const sec = Math.floor(angle / 30);
-    if (sec !== lastSec) { lastSec = sec; sfxTick(); }
-    if (p < 1) requestAnimationFrame(frame);
-    else { wheelSpinning = false; finishUpgrade(angle % 360); }
-  }
-  requestAnimationFrame(frame);
-}
-
-$('improve-bar').onclick = () => {
-  if (wheelSpinning) return;
-  if (!selectedMySkin || !inventory.includes(selectedMySkin)) { toast('Выбери скин из инвентаря'); return; }
-  if (!selectedTargetSkin) { toast('Выбери цель'); return; }
-
-  const my = getSkin(selectedMySkin);
-  const target = getSkin(selectedTargetSkin);
-  if (my.id === target.id) { toast('Выбери разные скины'); return; }
-
-  const maxChance = Math.min(75, Math.round((my.price / target.price) * 100));
-  if (selectedChance > maxChance) { toast(`Максимальный шанс для этой цели: ${maxChance}%`); return; }
-
-  const idx = inventory.indexOf(my.id);
-  if (idx > -1) inventory.splice(idx, 1);
-
-  $('up-result').className = 'up-result';
-  $('up-result').textContent = 'Крутим...';
-
-  const finalAngle = Math.random() * 360;
-  spinNeedle(finalAngle);
+$('improve-bar').onclick=()=>{
+  if(wheelSpinning)return;
+  if(!selMy||!inventory.includes(selMy)){toast('Выбери скин из инвентаря');return}
+  if(!selTg){toast('Выбери цель');return}
+  const my=getSkin(selMy),tg=getSkin(selTg);
+  if(my.id===tg.id){toast('Выбери разные скины');return}
+  const maxCh=Math.min(75,Math.round(my.price/tg.price*100));
+  if(selCh>maxCh){toast(`Максимальный шанс для этой цели: ${maxCh}%`);return}
+  const i=inventory.indexOf(my.id);if(i>-1)inventory.splice(i,1);
+  $('up-result').className='up-result';$('up-result').textContent='Крутим...';
+  spinNeedle(Math.random()*360);
 };
 
-function finishUpgrade(angle) {
-  const my = getSkin(selectedMySkin);
-  const target = getSkin(selectedTargetSkin);
-  const sectorStart = 90;
-  const sectorEnd = 90 + selectedChance * 3.6;
-  const inSector = angle >= sectorStart && angle <= sectorEnd;
-  const res = $('up-result');
-
-  if (inSector) {
-    balance += target.price;
-    inventory.push(target.id);
-    updateBalance();
-    sfxWin();
-    res.className = 'up-result win';
-    res.textContent = `УСПЕХ: ${target.name} — +${target.price} ₽`;
-  } else {
-    sfxLose();
-    res.className = 'up-result lose';
-    res.textContent = `ПРОВАЛ: ${my.name} сгорел`;
-  }
-  selectedMySkin = null;
-  renderUpgrader();
+function finishUp(a){
+  const my=getSkin(selMy),tg=getSkin(selTg),inS=a>=90&&a<=90+selCh*3.6,res=$('up-result');
+  if(inS){balance+=tg.price;inventory.push(tg.id);updBal();sfxWin();res.className='up-result win';res.textContent=`УСПЕХ: ${tg.name} — +${tg.price} ₽`}
+  else{sfxLose();res.className='up-result lose';res.textContent=`ПРОВАЛ: ${my.name} сгорел`}
+  selMy=null;renderUp();
 }
 
-renderCases();
-renderUpgrader();
-updateBalance();
-updateSector();
+renderCases();renderUp();updBal();updSector();
 </script>
 </body>
 </html>

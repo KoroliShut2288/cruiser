@@ -41,22 +41,20 @@ header::after{
 }
 .tab.active{background:linear-gradient(135deg,#f85149,#b91c1c);color:#fff;border-color:#f85149}
 
-/* Лента дропов */
 .live-feed{
   display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#0d1420;
   border:1px solid #1f2a3a;border-radius:10px;margin-bottom:12px;
-  scrollbar-width:none;
+  scrollbar-width:none;contain:layout paint;
 }
 .live-feed::-webkit-scrollbar{display:none}
 .feed-item{
-  flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 8px;
+  flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 7px;
   background:#111823;border:1px solid #1f2a3a;border-radius:8px;
-  font-size:10px;color:#8b949e;white-space:nowrap;
+  font-size:9px;color:#8b949e;white-space:nowrap;
 }
-.feed-item img{width:34px;height:24px;object-fit:contain}
-.feed-item b{color:#fd0;font-size:10px}
+.feed-item img{width:30px;height:22px;object-fit:contain}
+.feed-item b{color:#fd0;font-size:9px}
 
-/* Категории и кейсы */
 .cat-title{
   font-size:11px;font-weight:900;letter-spacing:2px;color:#c9d1d9;
   margin:14px 0 8px;text-transform:uppercase;display:flex;align-items:center;gap:8px;
@@ -66,7 +64,7 @@ header::after{
 @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
 .case-card{
   background:linear-gradient(135deg,#1a2434,#0d1420);border:1px solid #1f2a3a;
-  border-radius:10px;cursor:pointer;overflow:hidden;transition:.2s;
+  border-radius:10px;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s;
   box-shadow:0 4px 14px #0006;position:relative;
 }
 .case-card:hover{border-color:#fd0;transform:translateY(-3px);box-shadow:0 8px 22px #fd0333}
@@ -89,15 +87,18 @@ header::after{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .case-card .price{color:#fd0;font-size:12px;font-weight:900;padding:2px 8px 8px}
-.case-card .price span{color:#8b949e;font-size:10px;font-weight:400}
 
 .view{display:none}.view.active{display:block}
 .roulette-wrap{
   position:relative;overflow:hidden;height:140px;
   background:linear-gradient(#0d1420,#080c12);border:1px solid #1f2a3a;
   border-radius:12px;margin:12px 0;box-shadow:inset 0 0 30px #000;
+  contain:layout paint;
 }
-.roulette-track{display:flex;gap:6px;padding:8px;will-change:transform}
+.roulette-track{
+  display:flex;gap:6px;padding:8px;
+  will-change:transform;transform:translate3d(0,0,0);
+}
 .roulette-item{
   flex:0 0 115px;height:120px;background:#111823;border:1px solid #1f2a3a;
   border-radius:8px;display:flex;flex-direction:column;align-items:center;
@@ -123,7 +124,6 @@ header::after{
 }
 .btn:disabled{background:#21262d;color:#484f58;cursor:not-allowed}
 .btn-dark{background:#1f2a3a;color:#e6edf3}
-.btn-gold{background:linear-gradient(135deg,#fd0,#fb0);color:#0a0e14}
 .result-box{
   margin-top:10px;padding:10px;background:#111823;border:1px solid #1f2a3a;
   border-radius:10px;min-height:54px;display:flex;align-items:center;gap:10px;font-size:12px;
@@ -150,7 +150,7 @@ header::after{
   border:5px solid #1f2a3a;box-shadow:inset 0 0 30px #000,0 0 25px #0008;
 }
 .sector-svg{position:absolute;inset:0;width:200px;height:200px;transform:rotate(90deg)}
-.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;z-index:10}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;z-index:10;will-change:transform}
 .needle:before{
   content:'';position:absolute;left:-6px;top:-100px;width:12px;height:100px;
   background:linear-gradient(to top,#fd0,#f80);
@@ -338,12 +338,12 @@ header::after{
 <div class="toast" id="toast"></div>
 
 <script>
-// ================= АУДИО =================
-let audioCtx=null, clickBuffer=null;
+// ================= АУДИО (буфер + троттлинг) =================
+let audioCtx=null,clickBuffer=null,lastTickTime=0;
 function initAudio(){
   if(!audioCtx){
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    const len=Math.floor(audioCtx.sampleRate*0.02);
+    const len=Math.floor(audioCtx.sampleRate*0.018);
     clickBuffer=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
     const d=clickBuffer.getChannelData(0);
     for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*0.5;
@@ -351,10 +351,13 @@ function initAudio(){
   if(audioCtx.state==='suspended')audioCtx.resume();
 }
 function sfxTick(){
+  const now=performance.now();
+  if(now-lastTickTime<45)return;
+  lastTickTime=now;
   try{
     if(!audioCtx||!clickBuffer)return;
     const s=audioCtx.createBufferSource();s.buffer=clickBuffer;
-    const g=audioCtx.createGain();g.gain.value=0.14;
+    const g=audioCtx.createGain();g.gain.value=0.12;
     s.connect(g).connect(audioCtx.destination);s.start();
   }catch(e){}
 }
@@ -369,7 +372,7 @@ function playTone(f,d,t='sine',v=0.15){
     o.start();o.stop(audioCtx.currentTime+d);
   }catch(e){}
 }
-const sfxClick=()=>playTone(900,0.04,'square',0.07);
+const sfxClick=()=>playTone(900,0.04,'square',0.06);
 const sfxWin=()=>{playTone(523,0.15,'triangle',0.2);setTimeout(()=>playTone(659,0.15,'triangle',0.2),120);setTimeout(()=>playTone(784,0.25,'triangle',0.2),240)};
 const sfxLose=()=>{playTone(220,0.2,'sawtooth',0.15);setTimeout(()=>playTone(150,0.3,'sawtooth',0.15),150)};
 
@@ -386,7 +389,7 @@ function wType(n){
 }
 
 function skinSVG(s){
-  const r=s.price>=2000?'#fd0':s.price>=800?'#f80':s.price>=250?'#c8f':s.price>=80?'#58a6ff':'#3fb950';
+  const r=s.price>=10000?'#fd0':s.price>=3000?'#ff4d00':s.price>=800?'#f80':s.price>=250?'#c8f':s.price>=80?'#58a6ff':'#3fb950';
   const nm=s.name.replace(/^★\s*/,'').replace(/</g,'&lt;');
   const p=nm.split('|'),w=(p[0]||'').trim(),f=(p[1]||'').trim(),t=wType(s.name);
   let sh='';
@@ -401,29 +404,22 @@ function skinSVG(s){
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
 }
 
-// ================= SVG КЕЙСОВ (военные ящики CS2) =================
+// ================= SVG КЕЙСОВ =================
 const CASE_PALETTES=[
   ['#8b1a1a','#3a0a0a','#f85149'],['#1a4a8b','#0a1f3a','#58a6ff'],
   ['#8b5a1a','#3a250a','#fd0'],['#1a6b3a','#0a2a1a','#3fb950'],
   ['#5a1a8b','#250a3a','#bc8cff'],['#2a2a2a','#111','#c9d1d9'],
   ['#8b1a6b','#3a0a2a','#f778ba'],['#1a6b6b','#0a2a2a','#39c5cf']
 ];
-
 function caseSVG(c){
   const P=CASE_PALETTES[c.palIdx||0],dark=P[1],main=P[0],accent=P[2];
   const snow=c.snow?`<path d="M30 28 Q60 18 90 26 Q120 20 150 28 Q180 22 210 28 L210 36 L30 36 Z" fill="#fff" opacity=".85"/><circle cx="50" cy="22" r="3" fill="#fff"/><circle cx="120" cy="20" r="2" fill="#fff"/><circle cx="180" cy="24" r="3" fill="#fff"/>`:'';
-  const label=c.label||c.name.slice(0,8).toUpperCase();
+  const label=c.label||'CS';
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="180" viewBox="0 0 260 180">
     <defs>
-      <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${main}"/><stop offset="1" stop-color="${dark}"/>
-      </linearGradient>
-      <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${accent}" stop-opacity=".8"/><stop offset="1" stop-color="${main}"/>
-      </linearGradient>
-      <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
-      </radialGradient>
+      <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${main}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${accent}" stop-opacity=".8"/><stop offset="1" stop-color="${main}"/></linearGradient>
+      <radialGradient id="shadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     </defs>
     <ellipse cx="130" cy="158" rx="95" ry="14" fill="url(#shadow)"/>
     <g transform="translate(35,42)">
@@ -443,80 +439,100 @@ function caseSVG(c){
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
 }
 
-// ================= ДАННЫЕ =================
-const RIFLE=['AK-47','M4A4','M4A1-S','FAMAS','Galil AR','SG 553','AUG'],PIST=['Glock-18','USP-S','P250','Desert Eagle','Five-SeveN','Tec-9','CZ75-Auto','R8 Revolver','P2000'],SMG=['MP9','MAC-10','MP7','UMP-45','P90','PP-Bizon','MP5-SD'],SHOT=['Nova','MAG-7','XM1014','Sawed-Off'],SNIP=['AWP','SSG 08','SCAR-20','G3SG1'],KNIFE=['Керамбит','Бабочка','M9 Байонет','Байонет','Охотничий нож','Флип-нож','Тычковый нож','Штык-нож','Нож-бабочка'],GLOVE=['Перчатки Спорт','Перчатки Кожа','Перчатки Война','Перчатки Тактик','Перчатки Драйв','Перчатки Гидра','Перчатки Амфибия','Перчатки Брак'];
+// ================= ДАННЫЕ СКИНОВ =================
+const RIFLE=['AK-47','M4A4','M4A1-S','FAMAS','Galil AR','SG 553','AUG'];
+const PIST=['Glock-18','USP-S','P250','Desert Eagle','Five-SeveN','Tec-9','CZ75-Auto','R8 Revolver','P2000'];
+const SMG=['MP9','MAC-10','MP7','UMP-45','P90','PP-Bizon','MP5-SD'];
+const SHOT=['Nova','MAG-7','XM1014','Sawed-Off'];
+const SNIP=['AWP','SSG 08','SCAR-20','G3SG1'];
+const KNIFE=['Керамбит','Бабочка','M9 Байонет','Байонет','Охотничий нож','Флип-нож','Тычковый нож','Штык-нож','Нож-бабочка'];
+const GLOVE=['Перчатки Спорт','Перчатки Кожа','Перчатки Война','Перчатки Тактик','Перчатки Драйв','Перчатки Гидра','Перчатки Амфибия','Перчатки Брак'];
 const FIN=['Атлант','Световой короб','Шлак','Катастрофа','Моторизованный','Штурм','Шиповник','Улыбнись','Земля','Водоем','Владыка Этча','Гибрид','Block-18','Убийца','Слизь','Кибербезопасность','Магматик','Кобальт','Азия','Полоса','Чёрный лотос','Хромированная пушка','Наследие','Олимп','Неонуар','Красная линия','Вой','Код Красный','Орион','Водный элемент','Азимов','Точка','Окаменелость','Ледяное сердце','Пламя','Рука','Градиент','Резня','Спорт','Убийство','Волны','Яркость','Рубин','Сапфир','Изумруд','Кожа','Война','Амфибия','Брак','Драйв','Гидра','Тактик'];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
+// 500 скинов с разбросом цен от 3 до 150000
 const SKINS=[];
 for(let i=0;i<500;i++){
   let w,t,b;
-  if(i>=420){if(i%2){w=rnd(GLOVE);t='gloves';b=800+(i-420)*30}else{w=rnd(KNIFE);t='knife';b=950+(i-420)*35}}
-  else if(i<140){w=rnd(RIFLE);t='rifle';b=5+(i%35)*4}
-  else if(i<240){w=rnd(PIST);t='pistol';b=10+(i%30)*5}
-  else if(i<320){w=rnd(SMG);t='smg';b=12+(i%25)*6}
-  else if(i<370){w=rnd(SHOT);t='shotgun';b=15+(i%20)*7}
-  else{w=rnd(SNIP);t='awp';b=25+(i%25)*12}
+  if(i>=400){
+    if(i%2){w=rnd(GLOVE);t='gloves';b=2500+(i-400)*900}
+    else{w=rnd(KNIFE);t='knife';b=3000+(i-400)*1000}
+  }
+  else if(i>=280){w=rnd(SNIP);t='awp';b=400+(i-280)*80}
+  else if(i>=180){w=rnd(RIFLE);t='rifle';b=100+(i-180)*12}
+  else if(i>=90){w=rnd(PIST);t='pistol';b=40+(i-90)*6}
+  else{w=rnd(SMG);t='smg';b=5+(i)*1.2}
   const star=t==='knife'||t==='gloves';
-  SKINS.push({id:'sk'+i,name:(star?'★ ':'')+w+' | '+rnd(FIN),price:Math.max(3,Math.round(b*(1+i/600)+Math.random()*b*.4))});
+  const price=Math.max(3,Math.round(b*(1+Math.random()*0.4)));
+  SKINS.push({id:'sk'+i,name:(star?'★ ':'')+w+' | '+rnd(FIN),price});
 }
 
-// Категории как на скрине
+// ================= ОРИГИНАЛЬНЫЕ КЕЙСЫ =================
 const CASE_DEFS=[
-  ['NEW YEAR SPECIAL','Рождественский',29,0,true,'ХП'],
-  ['NEW YEAR SPECIAL','Замороженный',99,1,true,'FZ'],
-  ['NEW YEAR SPECIAL','Пряня',299,2,true,'PR'],
-  ['NEW YEAR SPECIAL','Гринч',699,3,true,'GR'],
-  ['NEW YEAR SPECIAL','Санта',699,0,true,'SN'],
-  ['NEW YEAR SPECIAL','Гирляндный',1499,3,true,'GL'],
-  ['NEW YEAR SPECIAL','Подарочный',1999,0,true,'PD'],
-  ['NEW YEAR SPECIAL','Снежинка',7499,1,true,'SJ'],
-  ['NEW YEAR SPECIAL','Икорный',29999,5,true,'IK'],
-  ['NEW YEAR SPECIAL','Шампань',59999,2,true,'SH'],
-  ['NEW','Магнум',19,0,false,'MG'],
-  ['NEW','Морфей',79,3,false,'MR'],
-  ['LIMITED','Зона боевых действий CS',999,2,false,'CS'],
-  ['LIMITED','Операция «Альфа»',1599,5,false,'AL'],
-  ['LIMITED','Аврора 2',1899,1,false,'A2'],
-  ['LIMITED','Кристалл 2',2599,3,false,'KR'],
-  ['LIMITED','Операция «Аврора»',2999,2,false,'AV'],
-  ['НАШИ СБОРКИ','Багровый лист',39,0,false,'BL'],
-  ['НАШИ СБОРКИ','Экспозиция',69,2,false,'EX'],
-  ['НАШИ СБОРКИ','Летний Набор',199,4,false,'LN'],
-  ['НАШИ СБОРКИ','Дождливый вечер',349,5,false,'DV'],
-  ['НАШИ СБОРКИ','Змей',499,3,false,'ZM'],
-  ['НАШИ СБОРКИ','Паучий',679,0,false,'PA'],
-  ['НАШИ СБОРКИ','Шепот осени',799,3,false,'SH'],
-  ['НАШИ СБОРКИ','Тактический монолит',999,5,false,'TM'],
-  ['НАШИ СБОРКИ','Бургунди',1199,4,false,'BG'],
-  ['НАШИ СБОРКИ','Операция «Карантин»',1399,2,false,'KQ'],
-  ['ДЕШЁВЫЕ','Тесак',29,5,false,'TS'],
-  ['ДЕШЁВЫЕ','Ответный удар',35,0,false,'OY'],
-  ['ДЕШЁВЫЕ','Сигма 2',55,0,false,'S2'],
-  ['ДЕШЁВЫЕ','Сигма',59,3,false,'SG'],
+  // Категория, название, цена, палитра, снег, ярлык
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Морозный рассвет',29,1,true,'MR'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Снежный шар',99,1,true,'SH'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Пряничный домик',299,2,true,'PD'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Олень Рудольф',699,3,true,'OR'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Северное сияние',1499,7,true,'SA'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Зимняя сказка',2499,1,true,'ZS'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Королевский бал',7499,2,true,'KB'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Ледяной трон',29999,1,true,'LT'],
+  ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Шампанское',59999,2,true,'SH'],
+  ['НОВИНКИ','Магнум',19,0,false,'MG'],
+  ['НОВИНКИ','Мираж',79,3,false,'MR'],
+  ['НОВИНКИ','Фантом',159,4,false,'FT'],
+  ['НОВИНКИ','Импульс',299,6,false,'IM'],
+  ['РЕДКАЯ КОЛЛЕКЦИЯ','Пепел',999,2,false,'PN'],
+  ['РЕДКАЯ КОЛЛЕКЦИЯ','Альфа-удар',1599,5,false,'AU'],
+  ['РЕДКАЯ КОЛЛЕКЦИЯ','Полярный круг',1899,1,false,'PK'],
+  ['РЕДКАЯ КОЛЛЕКЦИЯ','Кристалл',2599,3,false,'KR'],
+  ['РЕДКАЯ КОЛЛЕКЦИЯ','Ночной рейс',2999,4,false,'NR'],
+  ['АВТОРСКИЕ','Листопад',39,0,false,'LS'],
+  ['АВТОРСКИЕ','Экспозиция',69,2,false,'EX'],
+  ['АВТОРСКИЕ','Тёплый вечер',199,4,false,'TV'],
+  ['АВТОРСКИЕ','Дождливый вечер',349,5,false,'DV'],
+  ['АВТОРСКИЕ','Змей',499,3,false,'ZM'],
+  ['АВТОРСКИЕ','Паучий',679,0,false,'PA'],
+  ['АВТОРСКИЕ','Шёпот осени',799,3,false,'SO'],
+  ['АВТОРСКИЕ','Тактический монолит',999,5,false,'TM'],
+  ['АВТОРСКИЕ','Бургунди',1199,4,false,'BG'],
+  ['АВТОРСКИЕ','Карантин',1399,2,false,'KQ'],
+  ['БЮДЖЕТНЫЕ','Тесак',29,5,false,'TS'],
+  ['БЮДЖЕТНЫЕ','Ответный удар',35,0,false,'OY'],
+  ['БЮДЖЕТНЫЕ','Сигма 2',55,0,false,'S2'],
+  ['БЮДЖЕТНЫЕ','Сигма',59,3,false,'SG'],
   ['ПРЕМИУМ','Премиум 1',4999,4,false,'P1'],
   ['ПРЕМИУМ','Премиум 2',8999,6,false,'P2'],
   ['ПРЕМИУМ','Оригинальные ножи',14999,5,false,'ON'],
   ['ПРЕМИУМ','Дамасская сталь',16999,5,false,'DS'],
   ['ПРЕМИУМ','Ультрафиолет',23999,4,false,'UV'],
   ['ПРЕМИУМ','Легенды',25999,2,false,'LG'],
-  ['ПРЕМИУМ','Кровавая Паутина',25999,0,false,'KP'],
-  ['ПРЕМИУМ','Зуб Тигра',26999,2,false,'ZT'],
+  ['ПРЕМИУМ','Кровавая паутина',25999,0,false,'KP'],
+  ['ПРЕМИУМ','Зуб тигра',26999,2,false,'ZT'],
   ['ПРЕМИУМ','Поверхностная закалка',27999,1,false,'PZ'],
   ['ПРЕМИУМ','Градиент',39999,6,false,'GD'],
   ['ПРЕМИУМ','Люксовые перчатки',54999,4,false,'LP'],
   ['ПРЕМИУМ','Сапфировый',99999,1,false,'SP'],
   ['ПРЕМИУМ','Изумруд',109999,3,false,'IZ'],
   ['ПРЕМИУМ','Рубиновый',119999,0,false,'RB'],
-  ['ПРЕМИУМ','Черная Жемчужина',139999,5,false,'CH'],
+  ['ПРЕМИУМ','Чёрная жемчужина',139999,5,false,'CH'],
   ['ПРЕМИУМ','Королевский',299999,2,false,'KR']
 ];
 
+// распределение скинов по цене кейса
 const CASES=CASE_DEFS.map(([cat,name,price,palIdx,snow,label],idx)=>{
-  const s=Math.floor(idx*10)%420;
+  const pool=SKINS.filter(s=>s.price>=price*0.25&&s.price<=price*12);
+  const sorted=pool.sort((a,b)=>a.price-b.price);
   const core=[];
-  for(let i=0;i<10;i++)core.push(SKINS[(s+i*7)%420].id);
-  if(idx>=33){for(let i=0;i<6;i++)core.push(SKINS[420+(idx*3+i)%80].id)}
+  if(sorted.length>=10){
+    for(let i=0;i<10;i++){
+      const pick=sorted[Math.min(sorted.length-1,Math.floor(i*sorted.length/10))];
+      core.push(pick.id);
+    }
+  } else {
+    for(let i=0;i<10;i++)core.push(SKINS[(idx*11+i*7)%SKINS.length].id);
+  }
   return{id:'case'+idx,cat,name,price,palIdx,snow,label,skins:core};
 });
 
@@ -532,14 +548,14 @@ const feedUsers=['Марио','Кронос','Луна','Зевс','Тень','�
 function renderFeed(){
   const f=$('live-feed');
   let html='';
-  for(let i=0;i<12;i++){
+  for(let i=0;i<10;i++){
     const s=SKINS[Math.floor(Math.random()*SKINS.length)];
     const u=feedUsers[Math.floor(Math.random()*feedUsers.length)];
     html+=`<div class="feed-item"><span>${u}</span><img src="${skinSVG(s)}" alt=""><b>${s.price} ₽</b></div>`;
   }
   f.innerHTML=html;
 }
-setInterval(renderFeed,4000);
+setInterval(renderFeed,6000);
 
 // ================= АККАУНТ =================
 $('acc-btn').onclick=()=>{renderAccount();$('acc-overlay').classList.add('show')};
@@ -574,27 +590,26 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   $('view-'+t.dataset.view).classList.add('active');
 });
 
-// ================= КЕЙСЫ ПО КАТЕГОРИЯМ =================
+// ================= КЕЙСЫ =================
 function renderCases(){
   const grid=$('case-grid');
   grid.innerHTML='';
-  let lastCat='';
+  let lastCat='',parent=null;
   CASES.forEach(c=>{
     if(c.cat!==lastCat){
       lastCat=c.cat;
       const h=document.createElement('div');
       h.className='cat-title';h.textContent=c.cat;
       grid.appendChild(h);
-      const g=document.createElement('div');
-      g.className='grid';g.id='grid-'+c.cat.replace(/\s+/g,'-');
-      grid.appendChild(g);
+      parent=document.createElement('div');
+      parent.className='grid';
+      grid.appendChild(parent);
     }
-    const parent=grid.querySelector('.grid:last-of-type');
     const el=document.createElement('div');
     el.className='case-card';
     el.innerHTML=`
-      ${c.cat==='LIMITED'||c.cat==='NEW YEAR SPECIAL'?'<div class="badge">LIMITED</div>':''}
-      ${c.cat==='NEW YEAR SPECIAL'?'<div class="timer">🎄 8д 23ч</div>':''}
+      ${c.cat==='ПРЕМИУМ'||c.cat==='НОВОГОДНЯЯ КОЛЛЕКЦИЯ'?'<div class="badge">TOP</div>':''}
+      ${c.snow?'<div class="timer">🎄 праздник</div>':''}
       <div class="img-wrap"><img src="${caseSVG(c)}" alt=""></div>
       <div class="name">${c.name}</div>
       <div class="price">${c.price} ₽</div>
@@ -611,7 +626,7 @@ function openCase(c){
   $('case-title').textContent=`${c.name} — ${c.price} ₽`;
   $('case-result').textContent='Нажми «Открыть кейс»';
   const tr=$('roulette-track');
-  tr.style.transition='none';tr.style.transform='translateX(0)';tr.innerHTML='';
+  tr.style.transition='none';tr.style.transform='translate3d(0,0,0)';tr.innerHTML='';
   $('spin-btn').disabled=false;
   renderDrops(c);
 }
@@ -644,7 +659,7 @@ $('spin-btn').onclick=()=>{
   updBal();$('spin-btn').disabled=true;$('case-result').textContent='Крутим...';
 
   const tr=$('roulette-track');
-  tr.innerHTML='';tr.style.transition='none';tr.style.transform='translateX(0)';
+  tr.innerHTML='';tr.style.transition='none';tr.style.transform='translate3d(0,0,0)';
 
   const WI=32,pool=currentCase.skins.map(getSkin),win=pool[Math.floor(Math.random()*pool.length)];
   for(let i=0;i<40;i++){
@@ -665,7 +680,7 @@ $('spin-btn').onclick=()=>{
   (function frame(now){
     if(done)return;
     const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3),x=toX*e;
-    tr.style.transform=`translateX(${x}px)`;
+    tr.style.transform=`translate3d(${x}px,0,0)`;
     const idx=Math.floor((-x+wrap/2-8)/121);
     if(idx!==lastIdx){lastIdx=idx;sfxTick()}
     if(p<1)requestAnimationFrame(frame);

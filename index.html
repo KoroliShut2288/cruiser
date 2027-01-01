@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRUISER — Cases & Upgrader</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#0a0e14; color:#e6edf3;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    min-height:100vh; padding:24px;
+  }
+  header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 24px; background:#111823; border-radius:12px;
+    border:1px solid #1f2a3a; margin-bottom:24px;
+  }
+  .logo { font-size:22px; font-weight:800; letter-spacing:2px; color:#4da3ff; }
+  .balance { font-size:18px; font-weight:700; color:#7ee787; }
+  .balance span { color:#8b949e; font-size:13px; font-weight:400; margin-right:8px; }
+
+  .tabs { display:flex; gap:8px; margin-bottom:24px; }
+  .tab {
+    padding:10px 20px; background:#111823; border:1px solid #1f2a3a;
+    border-radius:8px; cursor:pointer; font-weight:600; color:#8b949e;
+    transition:.2s;
+  }
+  .tab.active { background:#1f6feb; color:#fff; border-color:#1f6feb; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+  .case-card {
+    background:#111823; border:1px solid #1f2a3a; border-radius:12px;
+    padding:20px; cursor:pointer; transition:.2s; text-align:center;
+  }
+  .case-card:hover { border-color:#4da3ff; transform:translateY(-3px); }
+  .case-card .icon { font-size:42px; margin-bottom:10px; }
+  .case-card .name { font-weight:700; margin-bottom:6px; }
+  .case-card .price { color:#7ee787; font-size:14px; }
+
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* Рулетка */
+  .roulette-wrap {
+    position:relative; overflow:hidden; height:120px;
+    background:#0d1420; border:1px solid #1f2a3a; border-radius:12px;
+    margin:20px 0;
+  }
+  .roulette-track {
+    display:flex; gap:8px; padding:10px; transition:transform 5s cubic-bezier(.2,.8,.2,1);
+    will-change:transform;
+  }
+  .roulette-item {
+    flex:0 0 140px; height:100px; background:#111823; border-radius:8px;
+    border:1px solid #1f2a3a; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-size:13px;
+  }
+  .roulette-item .r-icon { font-size:28px; }
+  .roulette-item .r-name { color:#8b949e; margin-top:4px; font-size:11px; }
+  .roulette-item.win { border-color:#7ee787; box-shadow:0 0 16px #7ee78755; }
+
+  .pointer {
+    position:absolute; left:50%; top:0; bottom:0; width:2px;
+    background:#4da3ff; transform:translateX(-50%); z-index:2;
+  }
+  .pointer::before, .pointer::after {
+    content:''; position:absolute; left:50%; transform:translateX(-50%);
+    border-left:8px solid transparent; border-right:8px solid transparent;
+  }
+  .pointer::before { top:0; border-top:10px solid #4da3ff; }
+  .pointer::after { bottom:0; border-bottom:10px solid #4da3ff; }
+
+  .btn {
+    padding:12px 28px; background:#1f6feb; color:#fff; border:none;
+    border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;
+    transition:.2s;
+  }
+  .btn:hover { background:#388bfd; }
+  .btn:disabled { background:#21262d; color:#484f58; cursor:not-allowed; }
+  .btn-green { background:#238636; }
+  .btn-green:hover { background:#2ea043; }
+
+  .result-box {
+    margin-top:16px; padding:16px; background:#111823; border-radius:10px;
+    border:1px solid #1f2a3a; min-height:60px; font-size:14px;
+    display:flex; align-items:center; gap:12px;
+  }
+
+  /* Апгрейдер */
+  .upgrader { max-width:700px; margin:0 auto; }
+  .upgrader h2 { margin-bottom:16px; }
+  .up-row { display:flex; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+  .up-panel {
+    flex:1; min-width:220px; background:#111823; border:1px solid #1f2a3a;
+    border-radius:10px; padding:16px;
+  }
+  .up-panel h3 { font-size:13px; color:#8b949e; margin-bottom:10px; text-transform:uppercase; }
+  select, input[type=number] {
+    width:100%; padding:10px; background:#0d1420; color:#e6edf3;
+    border:1px solid #1f2a3a; border-radius:8px; font-size:14px;
+  }
+  .chance-display {
+    text-align:center; font-size:36px; font-weight:800; color:#7ee787;
+    margin:16px 0; padding:16px; background:#0d1420; border-radius:10px;
+    border:1px solid #1f2a3a;
+  }
+  .chance-display small { display:block; font-size:12px; color:#8b949e; font-weight:400; margin-top:4px; }
+
+  .history { margin-top:16px; font-size:13px; color:#8b949e; max-height:160px; overflow-y:auto; }
+  .history div { padding:6px 0; border-bottom:1px solid #1f2a3a; }
+  .history .win { color:#7ee787; }
+  .history .lose { color:#f85149; }
+
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:#111823; border:1px solid #4da3ff; padding:14px 24px;
+    border-radius:10px; font-weight:600; z-index:99; opacity:0;
+    transition:.3s; pointer-events:none;
+  }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CRUISER</div>
+  <div class="balance"><span>Баланс:</span><b id="balance">10000</b> ₽</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-view="cases">Кейсы</div>
+  <div class="tab" data-view="upgrader">Апгрейдер</div>
+</div>
+
+<!-- VIEW: CASES -->
+<div class="view active" id="view-cases">
+  <div class="grid" id="case-grid"></div>
+
+  <div id="case-play" style="display:none; margin-top:24px;">
+    <button class="btn" id="back-btn" style="margin-bottom:16px;">← Назад</button>
+    <div class="roulette-wrap">
+      <div class="pointer"></div>
+      <div class="roulette-track" id="roulette-track"></div>
+    </div>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-green" id="spin-btn">Открыть кейс</button>
+      <span id="case-title" style="color:#8b949e;"></span>
+    </div>
+    <div class="result-box" id="case-result">Нажми «Открыть кейс»</div>
+  </div>
+</div>
+
+<!-- VIEW: UPGRADER -->
+<div class="view" id="view-upgrader">
+  <div class="upgrader">
+    <h2>Апгрейдер</h2>
+    <div class="up-row">
+      <div class="up-panel">
+        <h3>Ставка</h3>
+        <select id="up-from"></select>
+        <input type="number" id="up-amount" placeholder="Сумма ставки" style="margin-top:10px;" min="1">
+      </div>
+      <div class="up-panel">
+        <h3>Цель</h3>
+        <select id="up-to"></select>
+      </div>
+    </div>
+    <div class="chance-display" id="up-chance">0%<small>шанс успеха</small></div>
+    <button class="btn btn-green" id="up-btn" style="width:100%;">Апгрейд</button>
+    <div class="result-box" id="up-result">Выбери ставку и цель</div>
+    <div class="history" id="up-history"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Данные ----------
+const ITEMS = [
+  { id:1, name:'Обычный',   icon:'⚪', price:50   },
+  { id:2, name:'Необычный', icon:'🔵', price:150  },
+  { id:3, name:'Редкий',    icon:'🟣', price:400  },
+  { id:4, name:'Эпический', icon:'🟠', price:900  },
+  { id:5, name:'Легендарный', icon:'🔴', price:2000 },
+  { id:6, name:'Мифический', icon:'🟡', price:5000 },
+];
+
+const CASES = [
+  { id:'starter', name:'Стартовый', icon:'📦', price:100,  items:[1,2,3] },
+  { id:'pro',     name:'Про',       icon:'💼', price:500,  items:[2,3,4] },
+  { id:'elite',   name:'Элитный',   icon:'💎', price:2000, items:[3,4,5] },
+  { id:'mythic',  name:'Мифический', icon:'👑', price:5000, items:[4,5,6] },
+];
+
+// ---------- Состояние ----------
+let balance = 10000;
+let currentCase = null;
+let spinning = false;
+
+const $ = id => document.getElementById(id);
+const getItem = id => ITEMS.find(i => i.id === id);
+
+function updateBalance() {
+  $('balance').textContent = balance;
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ---------- Вкладки ----------
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    $('view-' + tab.dataset.view).classList.add('active');
+  };
+});
+
+// ---------- Кейсы ----------
+function renderCases() {
+  const grid = $('case-grid');
+  grid.innerHTML = '';
+  CASES.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'case-card';
+    el.innerHTML = `
+      <div class="icon">${c.icon}</div>
+      <div class="name">${c.name}</div>
+      <div class="price">${c.price} ₽</div>
+    `;
+    el.onclick = () => openCase(c);
+    grid.appendChild(el);
+  });
+}
+
+function openCase(c) {
+  currentCase = c;
+  $('case-grid').style.display = 'none';
+  $('case-play').style.display = 'block';
+  $('case-title').textContent = `Кейс: ${c.name} — ${c.price} ₽`;
+  $('case-result').textContent = 'Нажми «Открыть кейс»';
+  $('roulette-track').style.transform = 'translateX(0)';
+  $('roulette-track').innerHTML = '';
+  $('spin-btn').disabled = false;
+}
+
+$('back-btn').onclick = () => {
+  $('case-grid').style.display = 'grid';
+  $('case-play').style.display = 'none';
+  currentCase = null;
+};
+
+$('spin-btn').onclick = () => {
+  if (!currentCase || spinning) return;
+  if (balance < currentCase.price) { toast('Недостаточно средств'); return; }
+
+  spinning = true;
+  balance -= currentCase.price;
+  updateBalance();
+  $('spin-btn').disabled = true;
+  $('case-result').textContent = 'Крутим...';
+
+  const track = $('roulette-track');
+  track.innerHTML = '';
+
+  // 40 элементов, выигрышный — на позиции 32
+  const WIN_INDEX = 32;
+  const pool = currentCase.items.map(getItem);
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+
+  for (let i = 0; i < 40; i++) {
+    const item = i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)];
+    const el = document.createElement('div');
+    el.className = 'roulette-item';
+    el.innerHTML = `<div class="r-icon">${item.icon}</div><div class="r-name">${item.name}</div>`;
+    track.appendChild(el);
+  }
+
+  // Прокрутка к выигрышному элементу
+  requestAnimationFrame(() => {
+    const itemEl = track.children[WIN_INDEX];
+    const center = itemEl.offsetLeft + itemEl.offsetWidth / 2;
+    const wrapWidth = track.parentElement.offsetWidth;
+    const target = center - wrapWidth / 2 + (Math.random() * 60 - 30);
+    track.style.transform = `translateX(-${target}px)`;
+  });
+
+  setTimeout(() => {
+    // Подсветка выигрыша
+    track.children[WIN_INDEX].classList.add('win');
+    balance += winner.price;
+    updateBalance();
+    $('case-result').innerHTML =
+      `Выпало: <b>${winner.icon} ${winner.name}</b> — <span style="color:#7ee787">+${winner.price} ₽</span>`;
+    spinning = false;
+    $('spin-btn').disabled = false;
+  }, 5200);
+};
+
+// ---------- Апгрейдер ----------
+function initUpgrader() {
+  const from = $('up-from');
+  const to = $('up-to');
+  ITEMS.forEach(it => {
+    from.innerHTML += `<option value="${it.id}">${it.icon} ${it.name} (${it.price} ₽)</option>`;
+    to.innerHTML   += `<option value="${it.id}">${it.icon} ${it.name} (${it.price} ₽)</option>`;
+  });
+  from.value = 1;
+  to.value = 4;
+  updateChance();
+  from.onchange = updateChance;
+  to.onchange = updateChance;
+  $('up-amount').oninput = updateChance;
+}
+
+function calcChance() {
+  const fromItem = getItem(+$('up-from').value);
+  const toItem = getItem(+$('up-to').value);
+  const amount = +$('up-amount').value || 0;
+  if (amount <= 0) return 0;
+  const stakeValue = fromItem.price * (amount / fromItem.price); // = amount
+  let chance = (amount / toItem.price) * 0.9;
+  return Math.max(1, Math.min(75, chance * 100));
+}
+
+function updateChance() {
+  const ch = calcChance();
+  $('up-chance').innerHTML = `${ch.toFixed(1)}%<small>шанс успеха</small>`;
+}
+
+$('up-btn').onclick = () => {
+  const fromItem = getItem(+$('up-from').value);
+  const toItem = getItem(+$('up-to').value);
+  const amount = +$('up-amount').value || 0;
+
+  if (amount <= 0) { toast('Введите сумму ставки'); return; }
+  if (amount > balance) { toast('Недостаточно средств'); return; }
+  if (fromItem.id === toItem.id) { toast('Выбери разные предметы'); return; }
+
+  const chance = calcChance() / 100;
+  balance -= amount;
+  updateBalance();
+
+  const win = Math.random() < chance;
+  let resultText, cls;
+
+  if (win) {
+    const payout = Math.round(amount * (toItem.price / amount));
+    balance += payout;
+    updateBalance();
+    resultText = `УСПЕХ: ${toItem.icon} ${toItem.name} — +${payout} ₽`;
+    cls = 'win';
+  } else {
+    resultText = `ПРОВАЛ: ставка ${amount} ₽ сгорела`;
+    cls = 'lose';
+  }
+
+  $('up-result').innerHTML = `<span class="${cls}">${resultText}</span>`;
+
+  const hist = $('up-history');
+  const row = document.createElement('div');
+  row.className = cls;
+  row.textContent = `${resultText} (шанс ${(chance*100).toFixed(1)}%)`;
+  hist.prepend(row);
+  if (hist.children.length > 20) hist.removeChild(hist.lastChild);
+};
+
+// ---------- Запуск ----------
+renderCases();
+initUpgrader();
+updateBalance();
+</script>
+</body>
+</html>

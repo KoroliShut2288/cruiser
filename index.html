@@ -7,255 +7,193 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    background:#0a0e14; color:#e6edf3;
-    font-family:'Segoe UI',system-ui,sans-serif;
+    background:radial-gradient(circle at 50% 0%, #141b26 0%, #0a0e14 60%);
+    color:#e6edf3; font-family:'Segoe UI',system-ui,sans-serif;
     min-height:100vh; padding:14px;
   }
   header {
     display:flex; justify-content:space-between; align-items:center;
-    padding:12px 16px; background:#111823; border-radius:12px;
-    border:1px solid #1f2a3a; margin-bottom:14px;
+    padding:14px 18px; background:linear-gradient(135deg,#111823,#0d1420);
+    border-radius:14px; border:1px solid #1f2a3a; margin-bottom:16px;
+    box-shadow:0 4px 20px #00000066;
   }
-  .logo { font-size:19px; font-weight:800; letter-spacing:2px; color:#ffd700; }
-  .balance { font-size:16px; font-weight:700; color:#7ee787; }
+  .logo { font-size:22px; font-weight:900; letter-spacing:3px; color:#ffd700; text-shadow:0 0 12px #ffd70055; }
+  .balance { font-size:18px; font-weight:800; color:#7ee787; }
   .balance span { color:#8b949e; font-size:12px; font-weight:400; margin-right:6px; }
 
-  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
   .tab {
-    padding:9px 16px; background:#111823; border:1px solid #1f2a3a;
-    border-radius:8px; cursor:pointer; font-weight:600; color:#8b949e;
-    transition:.2s; font-size:13px;
+    padding:10px 18px; background:#111823; border:1px solid #1f2a3a;
+    border-radius:10px; cursor:pointer; font-weight:700; color:#8b949e;
+    transition:.2s; font-size:14px;
   }
-  .tab.active { background:#ffd700; color:#0a0e14; border-color:#ffd700; }
+  .tab.active { background:linear-gradient(135deg,#ffd700,#ffb300); color:#0a0e14; border-color:#ffd700; }
 
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; }
   .case-card {
-    background:#111823; border:1px solid #1f2a3a; border-radius:12px;
-    padding:16px; cursor:pointer; transition:.2s; text-align:center;
+    background:#111823; border:1px solid #1f2a3a; border-radius:14px;
+    padding:0; cursor:pointer; transition:.25s; text-align:center;
+    overflow:hidden; box-shadow:0 4px 16px #00000044;
   }
-  .case-card:hover { border-color:#ffd700; transform:translateY(-3px); }
-  .case-card .icon { font-size:34px; margin-bottom:8px; }
-  .case-card .name { font-weight:700; margin-bottom:5px; font-size:13px; }
-  .case-card .price { color:#ffd700; font-size:13px; }
+  .case-card:hover { border-color:#ffd700; transform:translateY(-4px); box-shadow:0 8px 24px #ffd70033; }
+  .case-card img { width:100%; height:170px; object-fit:cover; display:block; }
+  .case-card .name { font-weight:800; margin:10px 0 4px; font-size:12px; padding:0 6px; min-height:32px; }
+  .case-card .price { color:#ffd700; font-size:14px; font-weight:800; padding-bottom:12px; }
 
   .view { display:none; }
   .view.active { display:block; }
 
-  /* Рулетка кейсов */
   .roulette-wrap {
     position:relative; overflow:hidden; height:150px;
-    background:#0d1420; border:1px solid #1f2a3a; border-radius:12px;
-    margin:16px 0;
+    background:linear-gradient(180deg,#0d1420,#080c12);
+    border:1px solid #1f2a3a; border-radius:14px; margin:16px 0;
+    box-shadow:inset 0 0 30px #000;
   }
-  .roulette-track {
-    display:flex; gap:8px; padding:10px;
-    will-change:transform;
-  }
+  .roulette-track { display:flex; gap:8px; padding:10px; will-change:transform; }
   .roulette-item {
-    flex:0 0 130px; height:128px; background:#111823; border-radius:8px;
+    flex:0 0 130px; height:128px; background:#111823; border-radius:10px;
     border:1px solid #1f2a3a; display:flex; flex-direction:column;
     align-items:center; justify-content:center; font-size:11px;
     overflow:hidden; padding:6px;
   }
-  .roulette-item img {
-    width:88px; height:64px; object-fit:contain;
-    background:#0d1420; border-radius:6px;
-  }
+  .roulette-item img { width:88px; height:64px; object-fit:contain; background:#0d1420; border-radius:6px; }
   .roulette-item .r-name {
     color:#8b949e; margin-top:5px; font-size:10px; text-align:center;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;
   }
-  .roulette-item.win { border-color:#ffd700; box-shadow:0 0 16px #ffd70055; }
+  .roulette-item.win { border-color:#ffd700; box-shadow:0 0 18px #ffd70088; }
 
   .pointer {
     position:absolute; left:50%; top:0; bottom:0; width:2px;
     background:#ffd700; transform:translateX(-50%); z-index:2;
+    box-shadow:0 0 10px #ffd700;
   }
   .pointer::before, .pointer::after {
     content:''; position:absolute; left:50%; transform:translateX(-50%);
-    border-left:8px solid transparent; border-right:8px solid transparent;
+    border-left:9px solid transparent; border-right:9px solid transparent;
   }
-  .pointer::before { top:0; border-top:10px solid #ffd700; }
-  .pointer::after { bottom:0; border-bottom:10px solid #ffd700; }
+  .pointer::before { top:0; border-top:11px solid #ffd700; }
+  .pointer::after { bottom:0; border-bottom:11px solid #ffd700; }
 
   .btn {
-    padding:11px 22px; background:#ffd700; color:#0a0e14; border:none;
-    border-radius:8px; font-weight:800; font-size:14px; cursor:pointer;
-    transition:.2s;
+    padding:12px 24px; background:linear-gradient(135deg,#ffd700,#ffb300);
+    color:#0a0e14; border:none; border-radius:10px; font-weight:900;
+    font-size:14px; cursor:pointer; transition:.2s; letter-spacing:.5px;
   }
-  .btn:hover { background:#ffe44d; }
+  .btn:hover { background:linear-gradient(135deg,#ffe44d,#ffc933); }
   .btn:disabled { background:#21262d; color:#484f58; cursor:not-allowed; }
   .btn-dark { background:#1f2a3a; color:#e6edf3; }
   .btn-dark:hover { background:#2a374a; }
 
   .result-box {
-    margin-top:14px; padding:14px; background:#111823; border-radius:10px;
-    border:1px solid #1f2a3a; min-height:56px; font-size:14px;
+    margin-top:14px; padding:14px; background:#111823; border-radius:12px;
+    border:1px solid #1f2a3a; min-height:60px; font-size:14px;
     display:flex; align-items:center; gap:12px;
   }
-  .result-box img { width:60px; height:45px; object-fit:contain; }
+  .result-box img { width:64px; height:48px; object-fit:contain; }
 
-  /* ===== АПГРЕЙДЕР ===== */
   .upgrader { max-width:980px; margin:0 auto; }
+  .up-top { text-align:center; padding:10px 0 4px; }
+  .up-top h2 { font-size:18px; letter-spacing:4px; color:#ffd700; text-shadow:0 0 12px #ffd70055; }
 
-  .up-top {
-    text-align:center; padding:10px 0 4px;
-  }
-  .up-top h2 { font-size:16px; letter-spacing:3px; color:#ffd700; }
-
-  /* Колесо */
-  .wheel-area {
-    display:flex; justify-content:center; align-items:center;
-    position:relative; height:250px; margin:10px 0 18px;
-  }
-  .wheel-ring {
-    position:relative; width:210px; height:210px;
-  }
+  .wheel-area { display:flex; justify-content:center; align-items:center; position:relative; height:260px; margin:10px 0 20px; }
+  .wheel-ring { position:relative; width:220px; height:220px; }
   .wheel-bg {
     position:absolute; inset:0; border-radius:50%;
     background:radial-gradient(circle, #141b26 40%, #0d1420 70%);
-    border:6px solid #1f2a3a;
-    box-shadow:inset 0 0 30px #000;
+    border:6px solid #1f2a3a; box-shadow:inset 0 0 30px #000, 0 0 30px #00000088;
   }
-
-  /* Дуга шанса */
-  .sector-svg {
-    position:absolute; inset:0; width:210px; height:210px;
-    transform:rotate(90deg); /* сектор внизу */
-  }
-
-  /* Стрелка */
-  .needle {
-    position:absolute; left:50%; top:50%;
-    width:0; height:0;
-    transform-origin:0 0;
-    z-index:10;
-  }
+  .sector-svg { position:absolute; inset:0; width:220px; height:220px; transform:rotate(90deg); }
+  .needle { position:absolute; left:50%; top:50%; width:0; height:0; transform-origin:0 0; z-index:10; }
   .needle::before {
-    content:''; position:absolute;
-    left:-7px; top:-105px;
-    width:14px; height:105px;
+    content:''; position:absolute; left:-7px; top:-110px; width:14px; height:110px;
     background:linear-gradient(to top, #ffd700, #ff8c00);
     clip-path:polygon(50% 0%, 100% 100%, 0% 100%);
-    filter:drop-shadow(0 0 8px #ffd700aa);
+    filter:drop-shadow(0 0 10px #ffd700cc);
   }
   .needle::after {
-    content:''; position:absolute;
-    left:-10px; top:-10px;
-    width:20px; height:20px; border-radius:50%;
-    background:#ffd700;
-    box-shadow:0 0 12px #ffd700;
+    content:''; position:absolute; left:-10px; top:-10px; width:20px; height:20px;
+    border-radius:50%; background:#ffd700; box-shadow:0 0 14px #ffd700;
   }
-
   .wheel-center {
-    position:absolute; top:50%; left:50%;
-    transform:translate(-50%,-50%);
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
     z-index:8; text-align:center; pointer-events:none;
   }
-  .wheel-center .pct {
-    font-size:30px; font-weight:800; color:#ffd700;
-    text-shadow:0 0 12px #ffd70088;
-  }
-  .wheel-center small {
-    display:block; font-size:11px; color:#8b949e; margin-top:2px;
-  }
+  .wheel-center .pct { font-size:32px; font-weight:900; color:#ffd700; text-shadow:0 0 14px #ffd70088; }
+  .wheel-center small { display:block; font-size:11px; color:#8b949e; margin-top:2px; }
 
-  /* Панели выбора */
-  .up-panels {
-    display:grid; grid-template-columns:1fr 1fr; gap:10px;
-  }
+  .up-panels { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .up-panel {
-    background:#111823; border:1px solid #1f2a3a; border-radius:10px;
-    min-height:190px; padding:10px; position:relative;
+    background:#111823; border:1px solid #1f2a3a; border-radius:12px;
+    min-height:200px; padding:12px; position:relative;
     display:flex; flex-direction:column;
   }
-  .up-panel .panel-title {
-    font-size:11px; color:#8b949e; text-align:center; margin-bottom:8px;
-  }
+  .up-panel .panel-title { font-size:11px; color:#8b949e; text-align:center; margin-bottom:10px; }
   .slot {
     flex:1; display:flex; flex-direction:column;
     align-items:center; justify-content:center;
-    border:1px dashed #1f2a3a; border-radius:8px;
-    color:#8b949e; font-size:12px; text-align:center; gap:6px;
-    padding:8px;
+    border:1px dashed #1f2a3a; border-radius:10px;
+    color:#8b949e; font-size:12px; text-align:center; gap:6px; padding:8px;
   }
-  .slot.filled { border-style:solid; border-color:#ffd700; }
-  .slot img { width:110px; height:80px; object-fit:contain; }
-  .slot .slot-name { color:#e6edf3; font-size:12px; font-weight:600; }
-  .slot .slot-price { color:#ffd700; font-size:12px; }
+  .slot.filled { border-style:solid; border-color:#ffd700; box-shadow:0 0 14px #ffd70033; }
+  .slot img { width:120px; height:86px; object-fit:contain; }
+  .slot .slot-name { color:#e6edf3; font-size:12px; font-weight:700; }
+  .slot .slot-price { color:#ffd700; font-size:12px; font-weight:800; }
 
-  /* Полоса улучшения */
   .improve-bar {
-    margin:12px 0 8px; height:38px; border-radius:8px;
+    margin:14px 0 10px; height:42px; border-radius:10px;
     background:linear-gradient(90deg,#8a6d00,#ffd700,#8a6d00);
     display:flex; align-items:center; justify-content:center;
-    font-weight:800; color:#0a0e14; letter-spacing:1px; cursor:pointer;
-    font-size:14px; user-select:none;
-    opacity:.5; pointer-events:none; transition:.2s;
+    font-weight:900; color:#0a0e14; letter-spacing:1px; cursor:pointer;
+    font-size:15px; user-select:none;
+    opacity:.45; pointer-events:none; transition:.2s;
+    box-shadow:0 0 20px #ffd70033;
   }
   .improve-bar.ready { opacity:1; pointer-events:auto; }
   .improve-bar:active { transform:scale(.99); }
 
-  /* Кнопки шансов */
-  .chance-row {
-    display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;
-  }
+  .chance-row { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
   .chance-btn {
-    flex:1; min-width:60px; padding:9px 6px;
+    flex:1; min-width:60px; padding:10px 6px;
     background:#111823; border:1px solid #1f2a3a; border-radius:8px;
-    color:#8b949e; font-size:12px; font-weight:700; cursor:pointer;
-    transition:.2s;
+    color:#8b949e; font-size:12px; font-weight:800; cursor:pointer; transition:.2s;
   }
-  .chance-btn.active { background:#ffd700; color:#0a0e14; border-color:#ffd700; }
+  .chance-btn.active { background:linear-gradient(135deg,#ffd700,#ffb300); color:#0a0e14; border-color:#ffd700; }
 
-  /* Нижние списки */
-  .up-lists {
-    display:grid; grid-template-columns:1fr 1fr; gap:10px;
-  }
-  .list-box {
-    background:#111823; border:1px solid #1f2a3a; border-radius:10px;
-    padding:10px;
-  }
-  .list-box h3 {
-    font-size:12px; color:#8b949e; margin-bottom:8px;
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .skin-grid {
-    display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
-    gap:6px; max-height:260px; overflow-y:auto;
-  }
+  .up-lists { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .list-box { background:#111823; border:1px solid #1f2a3a; border-radius:12px; padding:12px; }
+  .list-box h3 { font-size:12px; color:#8b949e; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  .skin-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:6px; max-height:280px; overflow-y:auto; }
   .skin-card {
-    background:#0d1420; border:1px solid #1f2a3a; border-radius:8px;
-    padding:6px; text-align:center; cursor:pointer; transition:.2s;
-    position:relative;
+    background:#0d1420; border:1px solid #1f2a3a; border-radius:10px;
+    padding:6px; text-align:center; cursor:pointer; transition:.2s; position:relative;
   }
-  .skin-card:hover { border-color:#ffd700; }
-  .skin-card.selected { border-color:#ffd700; box-shadow:0 0 10px #ffd70055; }
-  .skin-card img { width:100%; height:58px; object-fit:contain; }
+  .skin-card:hover { border-color:#ffd700; transform:translateY(-2px); }
+  .skin-card.selected { border-color:#ffd700; box-shadow:0 0 12px #ffd70055; }
+  .skin-card img { width:100%; height:60px; object-fit:contain; }
   .skin-card .sc-name {
     font-size:10px; color:#c9d1d9; margin-top:4px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .skin-card .sc-price { font-size:10px; color:#ffd700; font-weight:700; }
+  .skin-card .sc-price { font-size:10px; color:#ffd700; font-weight:800; }
   .skin-card .sc-count {
-    position:absolute; top:3px; right:3px;
-    background:#ffd700; color:#0a0e14; font-size:9px; font-weight:800;
-    padding:1px 5px; border-radius:8px;
+    position:absolute; top:3px; right:3px; background:#ffd700; color:#0a0e14;
+    font-size:9px; font-weight:900; padding:1px 5px; border-radius:8px;
   }
   .empty-note { font-size:11px; color:#8b949e; text-align:center; padding:30px 0; }
 
   .up-result {
-    margin-top:10px; padding:10px; background:#0d1420; border-radius:8px;
-    border:1px solid #1f2a3a; font-size:12px; text-align:center;
-    min-height:44px; display:flex; align-items:center; justify-content:center;
+    margin-top:12px; padding:12px; background:#0d1420; border-radius:10px;
+    border:1px solid #1f2a3a; font-size:13px; text-align:center;
+    min-height:48px; display:flex; align-items:center; justify-content:center;
   }
-  .up-result.win { border-color:#7ee787; color:#7ee787; }
+  .up-result.win { border-color:#7ee787; color:#7ee787; box-shadow:0 0 16px #7ee78733; }
   .up-result.lose { border-color:#f85149; color:#f85149; }
 
   .toast {
     position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
     background:#111823; border:1px solid #ffd700; padding:11px 18px;
-    border-radius:10px; font-weight:600; z-index:99; opacity:0;
+    border-radius:10px; font-weight:700; z-index:99; opacity:0;
     transition:.3s; pointer-events:none; font-size:12px;
   }
   .toast.show { opacity:1; }
@@ -273,7 +211,6 @@
   <div class="tab" data-view="upgrader">Апгрейдер</div>
 </div>
 
-<!-- ===== CASES ===== -->
 <div class="view active" id="view-cases">
   <div class="grid" id="case-grid"></div>
   <div id="case-play" style="display:none; margin-top:16px;">
@@ -290,21 +227,19 @@
   </div>
 </div>
 
-<!-- ===== UPGRADER ===== -->
 <div class="view" id="view-upgrader">
   <div class="upgrader">
     <div class="up-top"><h2>UPGRADER</h2></div>
 
-    <!-- Колесо -->
     <div class="wheel-area">
       <div class="wheel-ring">
         <div class="wheel-bg"></div>
-        <svg class="sector-svg" viewBox="0 0 210 210">
-          <circle id="sector-arc" cx="105" cy="105" r="90"
-                  fill="none" stroke="#ffd700" stroke-width="14"
+        <svg class="sector-svg" viewBox="0 0 220 220">
+          <circle id="sector-arc" cx="110" cy="110" r="94"
+                  fill="none" stroke="#ffd700" stroke-width="15"
                   stroke-linecap="round"
-                  stroke-dasharray="0 565.48"
-                  transform="rotate(0 105 105)"/>
+                  stroke-dasharray="0 590.6"
+                  transform="rotate(0 110 110)"/>
         </svg>
         <div class="needle" id="needle"></div>
         <div class="wheel-center">
@@ -314,25 +249,19 @@
       </div>
     </div>
 
-    <!-- Панели выбора -->
     <div class="up-panels">
       <div class="up-panel">
         <div class="panel-title">Выберите скин для использования</div>
-        <div class="slot" id="slot-my">
-          <div>Нажми на скин слева внизу</div>
-        </div>
+        <div class="slot" id="slot-my"><div>Нажми на скин слева внизу</div></div>
       </div>
       <div class="up-panel">
         <div class="panel-title">Выберите скин для апгрейда</div>
-        <div class="slot" id="slot-target">
-          <div>Нажми на скин справа внизу</div>
-        </div>
+        <div class="slot" id="slot-target"><div>Нажми на скин справа внизу</div></div>
       </div>
     </div>
 
     <div class="improve-bar" id="improve-bar">Улучшить</div>
 
-    <!-- Шансы -->
     <div class="chance-row">
       <button class="chance-btn" data-chance="10">10%</button>
       <button class="chance-btn" data-chance="25">25%</button>
@@ -340,7 +269,6 @@
       <button class="chance-btn" data-chance="75">75%</button>
     </div>
 
-    <!-- Списки -->
     <div class="up-lists">
       <div class="list-box">
         <h3>Мои скины</h3>
@@ -359,72 +287,273 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ---------- 50 скинов CS2 ----------
-const STEAM = 'https://community.cloudflare.steamstatic.com/economy/image/';
-// Демо-URL: если Steam CDN не отдаст, покажем градиент-заглушку через onerror
-const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#1f2a3a"/><text x="50%" y="50%" fill="#8b949e" font-size="10" text-anchor="middle" dy=".3em">CS2</text></svg>'
-);
+// ---------- Звук ----------
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur, type='sine', vol=0.15) {
+  try {
+    initAudio();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function sfxClick() { playTone(900, 0.04, 'square', 0.07); }
+function sfxTick() { playTone(620, 0.025, 'square', 0.06); }
+function sfxWin() {
+  playTone(523, 0.15, 'triangle', 0.2);
+  setTimeout(() => playTone(659, 0.15, 'triangle', 0.2), 120);
+  setTimeout(() => playTone(784, 0.25, 'triangle', 0.2), 240);
+}
+function sfxLose() {
+  playTone(220, 0.2, 'sawtooth', 0.15);
+  setTimeout(() => playTone(150, 0.3, 'sawtooth', 0.15), 150);
+}
 
-const SKINS = [
-  { id:'s1',  name:'SG 553 | Атлант',            price:5,    img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s2',  name:'MAC-10 | Световой короб',    price:8,    img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s3',  name:'Tec-9 | Шлак',               price:10,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s4',  name:'SSG 08 | Катастрофа',        price:15,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s5',  name:'UMP-45 | Моторизованный',    price:20,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s6',  name:'MP9 | Штурм',                price:25,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s7',  name:'P250 | Шиповник',            price:30,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s8',  name:'MP7 | Улыбнись',             price:35,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s9',  name:'Nova | Земля',               price:40,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s10', name:'MAG-7 | Водоем',             price:45,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'starter' },
-  { id:'s11', name:'M4A4 | Владыка Этча',        price:50,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s12', name:'Five-SeveN | Гибрид',        price:60,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s13', name:'Glock-18 | Block-18',        price:70,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s14', name:'USP-S | Убийца',             price:85,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s15', name:'AK-47 | Слизь',              price:95,   img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s16', name:'M4A1-S | Кибербезопасность', price:110,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s17', name:'AWP | Магматик',              price:130,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s18', name:'Desert Eagle | Кобальт',      price:150,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s19', name:'P90 | Азия',                  price:170,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s20', name:'FAMAS | Полоса',              price:190,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'pro' },
-  { id:'s21', name:'M4A1-S | Чёрный лотос',       price:220,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s22', name:'AWP | Хромированная пушка',   price:260,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s23', name:'AK-47 | Наследие',            price:300,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s24', name:'Zeus x27 | Олимп',            price:340,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s25', name:'AWP | Неонуар',               price:380,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s26', name:'AK-47 | Красная линия',       price:420,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s27', name:'M4A4 | Вой',                  price:460,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s28', name:'Desert Eagle | Код Красный',  price:500,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s29', name:'USP-S | Орион',                price:550,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s30', name:'Glock-18 | Водный элемент',   price:600,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s31', name:'AWP | Азимов',                 price:650,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s32', name:'AK-47 | Точка',                price:700,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s33', name:'M4A1-S | Окаменелость',        price:760,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s34', name:'AWP | Ледяное сердце',         price:820,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s35', name:'AK-47 | Пламя',                price:880,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'elite' },
-  { id:'s36', name:'★ Керамбит | Рука',            price:950,  img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s37', name:'★ Бабочка | Градиент',         price:1050, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s38', name:'★ M9 Байонет | Резня',         price:1150, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s39', name:'★ Перчатки | Спорт',           price:1250, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s40', name:'★ Керамбит | Градиент',        price:1350, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s41', name:'★ Байонет | Убийство',         price:1450, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s42', name:'★ Охотничий нож | Волны',      price:1550, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s43', name:'★ Флип-нож | Яркость',         price:1650, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s44', name:'★ Тычковый нож | Рубин',       price:1750, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s45', name:'★ Штык-нож | Сапфир',          price:1850, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s46', name:'★ Нож-бабочка | Изумруд',      price:1950, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s47', name:'★ Перчатки | Кожа',            price:2050, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s48', name:'★ Перчатки | Война',           price:2150, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s49', name:'★ Тычковый нож | Сапфир',      price:2250, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
-  { id:'s50', name:'★ Керамбит | Сапфир',          price:2500, img:STEAM+'i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNtRJ79e1bk0Aq3qYXp9y5d4PeRbKVuJfWcDGaewuNlteNxdC23lCux2xr7j-3DymDikQmNYQFj', case:'mythic' },
+// ---------- Тип оружия ----------
+function weaponType(name) {
+  const n = name.toLowerCase();
+  if (n.includes('керамбит') || n.includes('бабочк') || n.includes('байонет') || n.includes('охотничий') || n.includes('флип') || n.includes('тычковый') || n.includes('штык') || n.includes('нож') || n.includes('m9')) return 'knife';
+  if (n.includes('перчатк')) return 'gloves';
+  if (n.includes('awp')) return 'awp';
+  if (n.includes('usp') || n.includes('glock') || n.includes('desert') || n.includes('p250') || n.includes('tec-9') || n.includes('five-seven') || n.includes('p2000') || n.includes('cz75') || n.includes('r8')) return 'pistol';
+  if (n.includes('mp9') || n.includes('mp7') || n.includes('mac-10') || n.includes('ump') || n.includes('p90') || n.includes('mp5') || n.includes('pp-bizon')) return 'smg';
+  if (n.includes('nova') || n.includes('mag-7') || n.includes('sawed') || n.includes('xm1014')) return 'shotgun';
+  return 'rifle';
+}
+
+// ---------- Детальная картинка скина ----------
+function makeSkinSVG(skin) {
+  const rarity = skin.price >= 2000 ? '#ffd700'
+    : skin.price >= 800 ? '#ff7b00'
+    : skin.price >= 250 ? '#bc8cff'
+    : skin.price >= 80  ? '#58a6ff'
+    : '#3fb950';
+  const name = skin.name.replace(/^★\s*/, '').replace(/</g, '&lt;');
+  const parts = name.split('|');
+  const weapon = (parts[0] || '').trim();
+  const finish = (parts[1] || '').trim();
+  const type = weaponType(skin.name);
+
+  let shape = '';
+  if (type === 'knife') {
+    shape = `<g transform="translate(38,32)">
+      <path d="M8 40 Q40 14 108 20 L118 28 L104 34 Q58 38 36 48 L14 48 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <path d="M0 40 L20 36 L24 48 L4 52 Z" fill="${rarity}" opacity="0.9"/>
+      <circle cx="14" cy="44" r="2.5" fill="#0b1017"/>
+      <path d="M40 24 Q70 20 100 24" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
+    </g>`;
+  } else if (type === 'gloves') {
+    shape = `<g transform="translate(50,26)">
+      <path d="M12 18 Q20 10 32 12 L34 52 L14 54 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <path d="M36 10 Q46 4 56 10 L58 52 L38 54 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <path d="M60 16 Q70 10 80 16 L82 52 L62 54 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <path d="M8 50 Q45 44 86 52 L88 64 Q45 68 6 62 Z" fill="${rarity}" opacity="0.85"/>
+      <path d="M16 24 L26 26 M40 18 L50 20 M64 24 L74 26" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
+    </g>`;
+  } else if (type === 'pistol') {
+    shape = `<g transform="translate(62,36)">
+      <path d="M0 18 L70 18 L78 26 L30 28 L22 56 L10 56 L16 30 L0 30 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <rect x="30" y="28" width="10" height="18" rx="2" fill="${rarity}" opacity="0.85"/>
+      <path d="M8 20 L64 20" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+      <circle cx="58" cy="23" r="2" fill="#0b1017"/>
+    </g>`;
+  } else if (type === 'awp') {
+    shape = `<g transform="translate(20,36)">
+      <path d="M0 20 L120 20 L140 26 L140 30 L118 30 L110 38 L30 38 L22 58 L8 58 L14 38 L0 38 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <rect x="44" y="8" width="46" height="10" rx="2" fill="${rarity}" opacity="0.85"/>
+      <rect x="52" y="4" width="12" height="16" rx="2" fill="#0b1017" stroke="${rarity}" stroke-width="2"/>
+      <rect x="74" y="38" width="12" height="18" rx="2" fill="${rarity}" opacity="0.85"/>
+      <path d="M10 24 L112 24" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+    </g>`;
+  } else if (type === 'smg') {
+    shape = `<g transform="translate(40,38)">
+      <rect x="0" y="14" width="86" height="20" rx="4" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <rect x="24" y="34" width="12" height="20" rx="2" fill="${rarity}" opacity="0.85"/>
+      <rect x="60" y="34" width="16" height="24" rx="2" fill="${rarity}" opacity="0.75"/>
+      <rect x="10" y="8" width="26" height="8" rx="2" fill="${rarity}" opacity="0.85"/>
+      <path d="M6 18 L78 18" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+    </g>`;
+  } else if (type === 'shotgun') {
+    shape = `<g transform="translate(30,38)">
+      <rect x="0" y="14" width="116" height="12" rx="3" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <rect x="0" y="26" width="116" height="8" rx="3" fill="${rarity}" opacity="0.7"/>
+      <rect x="12" y="34" width="18" height="16" rx="2" fill="${rarity}" opacity="0.85"/>
+      <rect x="38" y="34" width="12" height="12" rx="2" fill="${rarity}" opacity="0.75"/>
+      <path d="M8 18 L108 18" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+    </g>`;
+  } else {
+    shape = `<g transform="translate(24,38)">
+      <path d="M0 20 L94 20 L110 10 L166 10 L166 24 L114 24 L100 36 L24 36 Z" fill="url(#gun)" stroke="${rarity}" stroke-width="2"/>
+      <rect x="116" y="24" width="20" height="18" rx="2" fill="${rarity}" opacity="0.85"/>
+      <path d="M86 12 L110 10" stroke="${rarity}" stroke-width="3"/>
+      <circle cx="88" cy="22" r="3.5" fill="#0b1017"/>
+      <path d="M8 20 L152 20" stroke="#fff" stroke-opacity="0.35" stroke-width="2"/>
+    </g>`;
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1c2636"/>
+        <stop offset="100%" stop-color="#0a0f16"/>
+      </linearGradient>
+      <linearGradient id="gun" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="${rarity}" stop-opacity="0.98"/>
+        <stop offset="100%" stop-color="${rarity}" stop-opacity="0.3"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+        <stop offset="0%" stop-color="${rarity}" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="${rarity}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="220" height="130" fill="url(#bg)"/>
+    <rect width="220" height="130" fill="url(#glow)"/>
+    <rect x="0" y="118" width="220" height="12" fill="${rarity}"/>
+    ${shape}
+    <text x="110" y="18" fill="${rarity}" font-family="sans-serif" font-size="10" font-weight="800" text-anchor="middle">${weapon}</text>
+    <text x="110" y="108" fill="#c9d1d9" font-family="sans-serif" font-size="8" text-anchor="middle">${finish}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+// ---------- Картинка кейса ----------
+function makeCaseSVG(c) {
+  const palette = {
+    blue:   ['#1f6feb', '#0d2b4a'],
+    purple: ['#bc8cff', '#2a1a44'],
+    orange: ['#ff8c00', '#4a2a0d'],
+    gold:   ['#ffd700', '#4a3d0d'],
+    green:  ['#3fb950', '#0d3a1a'],
+    red:    ['#f85149', '#4a1210'],
+    cyan:   ['#39c5cf', '#0d3a3d']
+  }[c.palette] || ['#ffd700', '#222'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="170">
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${palette[1]}"/>
+        <stop offset="100%" stop-color="#070b10"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="${palette[0]}" stop-opacity="0.4"/>
+        <stop offset="100%" stop-color="${palette[0]}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="280" height="170" fill="url(#c)"/>
+    <rect width="280" height="170" fill="url(#glow)"/>
+    <rect x="36" y="38" width="208" height="82" rx="10" fill="#090e15" stroke="${palette[0]}" stroke-width="4"/>
+    <rect x="36" y="38" width="208" height="22" rx="10" fill="${palette[0]}" opacity="0.9"/>
+    <rect x="36" y="60" width="208" height="3" fill="${palette[0]}" opacity="0.5"/>
+    <rect x="58" y="68" width="26" height="14" rx="3" fill="${palette[0]}" opacity="0.8"/>
+    <rect x="196" y="68" width="26" height="14" rx="3" fill="${palette[0]}" opacity="0.8"/>
+    <circle cx="140" cy="88" r="17" fill="none" stroke="${palette[0]}" stroke-width="4"/>
+    <path d="M130 88 L150 88 M140 78 L140 98" stroke="${palette[0]}" stroke-width="4"/>
+    <path d="M50 50 L230 50" stroke="#fff" stroke-opacity="0.25" stroke-width="3"/>
+    <text x="140" y="152" fill="${palette[0]}" font-family="sans-serif" font-size="14" font-weight="900" text-anchor="middle">${c.name.toUpperCase()}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+// ---------- Генерация 500 скинов ----------
+const WEAPONS_RIFLE = ['AK-47','M4A4','M4A1-S','FAMAS','Galil AR','SG 553','AUG'];
+const WEAPONS_PISTOL = ['Glock-18','USP-S','P250','Desert Eagle','Five-SeveN','Tec-9','CZ75-Auto','R8 Revolver','P2000'];
+const WEAPONS_SMG = ['MP9','MAC-10','MP7','UMP-45','P90','PP-Bizon','MP5-SD'];
+const WEAPONS_SHOTGUN = ['Nova','MAG-7','XM1014','Sawed-Off'];
+const WEAPONS_SNIPER = ['AWP','SSG 08','SCAR-20','G3SG1'];
+const WEAPONS_KNIFE = ['Керамбит','Бабочка','M9 Байонет','Байонет','Охотничий нож','Флип-нож','Тычковый нож','Штык-нож','Нож-бабочка'];
+const WEAPONS_GLOVES = ['Перчатки Спорт','Перчатки Кожа','Перчатки Война','Перчатки Тактик','Перчатки Драйв','Перчатки Гидра','Перчатки Амфибия','Перчатки Брак'];
+const FINISHES = ['Атлант','Световой короб','Шлак','Катастрофа','Моторизованный','Штурм','Шиповник','Улыбнись','Земля','Водоем','Владыка Этча','Гибрид','Block-18','Убийца','Слизь','Кибербезопасность','Магматик','Кобальт','Азия','Полоса','Чёрный лотос','Хромированная пушка','Наследие','Олимп','Неонуар','Красная линия','Вой','Код Красный','Орион','Водный элемент','Азимов','Точка','Окаменелость','Ледяное сердце','Пламя','Рука','Градиент','Резня','Спорт','Убийство','Волны','Яркость','Рубин','Сапфир','Изумруд','Кожа','Война','Амфибия','Брак','Драйв','Гидра','Тактик'];
+
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generateSkins() {
+  const arr = [];
+  let id = 1;
+  // 500 скинов: 100 ножей/перчаток в конце, остальные — оружие
+  const total = 500;
+  const specialStart = 420;
+
+  for (let i = 0; i < total; i++) {
+    let weapon, type, basePrice;
+    if (i >= specialStart) {
+      // ножи и перчатки
+      if (i % 2 === 0) { weapon = rnd(WEAPONS_KNIFE); type='knife'; basePrice = 950 + (i - specialStart) * 35; }
+      else { weapon = rnd(WEAPONS_GLOVES); type='gloves'; basePrice = 800 + (i - specialStart) * 30; }
+    } else if (i < 140) {
+      weapon = rnd(WEAPONS_RIFLE); type='rifle'; basePrice = 5 + (i % 35) * 4;
+    } else if (i < 240) {
+      weapon = rnd(WEAPONS_PISTOL); type='pistol'; basePrice = 10 + (i % 30) * 5;
+    } else if (i < 320) {
+      weapon = rnd(WEAPONS_SMG); type='smg'; basePrice = 12 + (i % 25) * 6;
+    } else if (i < 370) {
+      weapon = rnd(WEAPONS_SHOTGUN); type='shotgun'; basePrice = 15 + (i % 20) * 7;
+    } else if (i < 420) {
+      weapon = rnd(WEAPONS_SNIPER); type='awp'; basePrice = 25 + (i % 25) * 12;
+    }
+
+    const finish = rnd(FINISHES);
+    const isStar = type === 'knife' || type === 'gloves';
+    const name = `${isStar ? '★ ' : ''}${weapon} | ${finish}`;
+    // чтобы цены росли к концу
+    const price = Math.round(basePrice * (1 + i / 600) + Math.random() * basePrice * 0.4);
+    arr.push({
+      id: 'sk' + i,
+      name,
+      price: Math.max(3, price),
+      case: null
+    });
+  }
+  return arr;
+}
+
+const SKINS = generateSkins();
+
+// ---------- 15 кейсов ----------
+const CASE_DEFS = [
+  { name:'Кейс «Разлом»', palette:'blue', price:50 },
+  { name:'Кейс «Оружие»', palette:'blue', price:80 },
+  { name:'Кейс «Спектр»', palette:'purple', price:120 },
+  { name:'Кейс «Воспоминаний»', palette:'purple', price:160 },
+  { name:'Кейс «Хрома»', palette:'cyan', price:220 },
+  { name:'Кейс «Горизонт»', palette:'green', price:300 },
+  { name:'Кейс «Змеиная атака»', palette:'green', price:380 },
+  { name:'Кейс «Гамма»', palette:'orange', price:500 },
+  { name:'Кейс «Красная линия»', palette:'red', price:650 },
+  { name:'Кейс «Револьвер»', palette:'orange', price:800 },
+  { name:'Кейс «Ледяной»', palette:'cyan', price:1000 },
+  { name:'Кейс «Дракон»', palette:'gold', price:1400 },
+  { name:'Кейс «Призрак»', palette:'purple', price:1800 },
+  { name:'Кейс «Огненный»', palette:'red', price:2400 },
+  { name:'Кейс «Легенда»', palette:'gold', price:3000 },
 ];
 
-const CASES = [
-  { id:'starter', name:'Стартовый',  icon:'📦', price:50,   skins:['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'] },
-  { id:'pro',     name:'Про',        icon:'💼', price:150,  skins:['s11','s12','s13','s14','s15','s16','s17','s18','s19','s20'] },
-  { id:'elite',   name:'Элитный',    icon:'💎', price:400,  skins:['s21','s22','s23','s24','s25','s26','s27','s28','s29','s30','s31','s32','s33','s34','s35'] },
-  { id:'mythic',  name:'Мифический', icon:'👑', price:1000, skins:['s36','s37','s38','s39','s40','s41','s42','s43','s44','s45','s46','s47','s48','s49','s50'] },
-];
+// распределяем скины по кейсам (каждый кейс получает ~33 скина, последние — ножи)
+const CASES = CASE_DEFS.map((cd, idx) => {
+  const start = Math.floor(idx * (420 / 15));
+  const end = Math.floor((idx + 1) * (420 / 15));
+  const core = [];
+  for (let i = start; i < end && i < 420; i++) core.push(SKINS[i].id);
+  // в дорогие кейсы добавляем пару ножей
+  if (idx >= 10) {
+    const kn = Math.floor((idx - 10) * 8);
+    for (let k = 0; k < 8; k++) core.push(SKINS[420 + ((kn + k) % 80)].id);
+  }
+  return {
+    id: 'case' + idx,
+    name: cd.name,
+    palette: cd.palette,
+    price: cd.price,
+    skins: core
+  };
+});
 
 // ---------- Состояние ----------
 let balance = 10000;
@@ -439,6 +568,7 @@ let wheelSpinning = false;
 
 const $ = id => document.getElementById(id);
 const getSkin = id => SKINS.find(s => s.id === id);
+const skinImg = s => makeSkinSVG(s);
 
 function updateBalance() { $('balance').textContent = balance; }
 
@@ -449,7 +579,6 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-// ---------- Вкладки ----------
 document.querySelectorAll('.tab').forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -459,7 +588,6 @@ document.querySelectorAll('.tab').forEach(tab => {
   };
 });
 
-// ---------- Кейсы ----------
 function renderCases() {
   const grid = $('case-grid');
   grid.innerHTML = '';
@@ -467,7 +595,7 @@ function renderCases() {
     const el = document.createElement('div');
     el.className = 'case-card';
     el.innerHTML = `
-      <div class="icon">${c.icon}</div>
+      <img src="${makeCaseSVG(c)}" alt="">
       <div class="name">${c.name}</div>
       <div class="price">${c.price} ₽</div>
     `;
@@ -495,6 +623,29 @@ $('back-btn').onclick = () => {
   currentCase = null;
 };
 
+// Тики по границам между скинами во время анимации
+function startBoundaryTicks(track, fromX, toX, duration) {
+  initAudio();
+  let lastIndex = -1;
+  const t0 = performance.now();
+  function frame(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const x = fromX + (toX - fromX) * eased;
+    // текущий индекс элемента под стрелкой:
+    const centerPos = -x + track.parentElement.offsetWidth / 2;
+    // Вычисляем границу: каждый элемент = 130 + 8 = 138px
+    const itemStep = 138;
+    const idx = Math.floor((centerPos - 10 + 5) / itemStep);
+    if (idx !== lastIndex) {
+      lastIndex = idx;
+      sfxTick();
+    }
+    if (p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 $('spin-btn').onclick = () => {
   if (!currentCase || spinning) return;
   if (balance < currentCase.price) { toast('Недостаточно средств'); return; }
@@ -518,35 +669,47 @@ $('spin-btn').onclick = () => {
     const skin = i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)];
     const el = document.createElement('div');
     el.className = 'roulette-item';
-    el.innerHTML = `<img src="${skin.img}" alt="" onerror="this.onerror=null;this.src='${FALLBACK}'"><div class="r-name">${skin.name}</div>`;
+    el.innerHTML = `<img src="${skinImg(skin)}" alt=""><div class="r-name">${skin.name}</div>`;
     track.appendChild(el);
   }
 
   void track.offsetWidth;
 
-  requestAnimationFrame(() => {
-    const itemEl = track.children[WIN_INDEX];
-    const center = itemEl.offsetLeft + itemEl.offsetWidth / 2;
-    const wrapWidth = track.parentElement.offsetWidth;
-    const target = center - wrapWidth / 2 + (Math.random() * 40 - 20);
-    track.style.transition = 'transform 5s cubic-bezier(.2,.8,.2,1)';
-    track.style.transform = `translateX(-${target}px)`;
-  });
+  const itemEl = track.children[WIN_INDEX];
+  const wrapWidth = track.parentElement.offsetWidth;
+  const center = itemEl.offsetLeft + itemEl.offsetWidth / 2;
+  const toX = -(center - wrapWidth / 2) + (Math.random() * 40 - 20);
 
-  setTimeout(() => {
+  const anim = track.animate(
+    [{ transform: 'translateX(0px)' }, { transform: `translateX(${toX}px)` }],
+    { duration: 5000, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }
+  );
+
+  startBoundaryTicks(track, 0, toX, 5000);
+
+  anim.finished.then(() => {
     track.children[WIN_INDEX].classList.add('win');
     balance += winner.price;
     inventory.push(winner.id);
     updateBalance();
     renderUpgrader();
+    sfxWin();
     $('case-result').innerHTML =
-      `<img src="${winner.img}" onerror="this.onerror=null;this.src='${FALLBACK}'"><span>Выпало: <b>${winner.name}</b> — <span style="color:#ffd700">+${winner.price} ₽</span></span>`;
+      `<img src="${skinImg(winner)}" alt=""><span>Выпало: <b>${winner.name}</b> — <span style="color:#ffd700">+${winner.price} ₽</span></span>`;
     spinning = false;
     $('spin-btn').disabled = false;
-  }, 5200);
+  }).catch(() => {
+    balance += winner.price;
+    inventory.push(winner.id);
+    updateBalance();
+    renderUpgrader();
+    $('case-result').innerHTML =
+      `<img src="${skinImg(winner)}" alt=""><span>Выпало: <b>${winner.name}</b> — <span style="color:#ffd700">+${winner.price} ₽</span></span>`;
+    spinning = false;
+    $('spin-btn').disabled = false;
+  });
 };
 
-// ---------- Апгрейдер ----------
 function renderUpgrader() {
   renderMySkins();
   renderTargetSkins();
@@ -565,16 +728,18 @@ function renderMySkins() {
   inventory.forEach(id => counts[id] = (counts[id] || 0) + 1);
   Object.keys(counts).forEach(id => {
     const s = getSkin(id);
+    if (!s) return;
     const el = document.createElement('div');
     el.className = 'skin-card' + (selectedMySkin === id ? ' selected' : '');
     el.innerHTML = `
       ${counts[id] > 1 ? `<div class="sc-count">×${counts[id]}</div>` : ''}
-      <img src="${s.img}" onerror="this.onerror=null;this.src='${FALLBACK}'">
+      <img src="${skinImg(s)}" alt="">
       <div class="sc-name">${s.name}</div>
       <div class="sc-price">${s.price} ₽</div>
     `;
     el.onclick = () => {
       selectedMySkin = id;
+      sfxClick();
       renderMySkins();
       renderSlots();
       checkReady();
@@ -586,16 +751,19 @@ function renderMySkins() {
 function renderTargetSkins() {
   const box = $('target-skins');
   box.innerHTML = '';
-  SKINS.forEach(s => {
+  // Показываем все 500, но сортируем по цене
+  const sorted = [...SKINS].sort((a,b) => a.price - b.price);
+  sorted.forEach(s => {
     const el = document.createElement('div');
     el.className = 'skin-card' + (selectedTargetSkin === s.id ? ' selected' : '');
     el.innerHTML = `
-      <img src="${s.img}" onerror="this.onerror=null;this.src='${FALLBACK}'">
+      <img src="${skinImg(s)}" alt="">
       <div class="sc-name">${s.name}</div>
       <div class="sc-price">${s.price} ₽</div>
     `;
     el.onclick = () => {
       selectedTargetSkin = s.id;
+      sfxClick();
       renderTargetSkins();
       renderSlots();
       checkReady();
@@ -611,11 +779,7 @@ function renderSlots() {
   if (selectedMySkin && inventory.includes(selectedMySkin)) {
     const s = getSkin(selectedMySkin);
     mySlot.className = 'slot filled';
-    mySlot.innerHTML = `
-      <img src="${s.img}" onerror="this.onerror=null;this.src='${FALLBACK}'">
-      <div class="slot-name">${s.name}</div>
-      <div class="slot-price">${s.price} ₽</div>
-    `;
+    mySlot.innerHTML = `<img src="${skinImg(s)}" alt=""><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`;
   } else {
     mySlot.className = 'slot';
     mySlot.innerHTML = '<div>Нажми на скин слева внизу</div>';
@@ -624,33 +788,24 @@ function renderSlots() {
   if (selectedTargetSkin) {
     const s = getSkin(selectedTargetSkin);
     tgSlot.className = 'slot filled';
-    tgSlot.innerHTML = `
-      <img src="${s.img}" onerror="this.onerror=null;this.src='${FALLBACK}'">
-      <div class="slot-name">${s.name}</div>
-      <div class="slot-price">${s.price} ₽</div>
-    `;
+    tgSlot.innerHTML = `<img src="${skinImg(s)}" alt=""><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`;
   } else {
     tgSlot.className = 'slot';
     tgSlot.innerHTML = '<div>Нажми на скин справа внизу</div>';
   }
 }
 
-// Дуга шанса + текст
 function updateSector() {
   const arc = $('sector-arc');
   const pct = $('wheel-pct');
   const label = $('wheel-label');
-  const r = 90;
+  const r = 94;
   const circ = 2 * Math.PI * r;
   const len = circ * (selectedChance / 100);
 
   arc.setAttribute('stroke-dasharray', `${len} ${circ}`);
-
   pct.textContent = selectedChance + '%';
-  if (selectedChance <= 10) label.textContent = 'низкий шанс';
-  else if (selectedChance <= 25) label.textContent = 'низкий шанс';
-  else if (selectedChance <= 50) label.textContent = 'средний шанс';
-  else label.textContent = 'высокий шанс';
+  label.textContent = selectedChance <= 25 ? 'низкий шанс' : selectedChance <= 50 ? 'средний шанс' : 'высокий шанс';
 }
 
 document.querySelectorAll('.chance-btn').forEach(btn => {
@@ -659,6 +814,7 @@ document.querySelectorAll('.chance-btn').forEach(btn => {
     document.querySelectorAll('.chance-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selectedChance = +btn.dataset.chance;
+    sfxClick();
     updateSector();
     checkReady();
   };
@@ -670,64 +826,49 @@ function checkReady() {
   bar.classList.toggle('ready', !!ready);
 }
 
-// Вращение стрелки (колесо стоит, стрелка крутится)
 function spinNeedle(targetAngle) {
   const needle = $('needle');
   const start = needleAngle;
   const total = 360 * 4 + targetAngle;
   const duration = 4000;
   const t0 = performance.now();
-
   wheelSpinning = true;
   checkReady();
 
+  initAudio();
+  let lastSec = -1;
   function frame(now) {
     const p = Math.min(1, (now - t0) / duration);
-    // ease-out cubic
     const eased = 1 - Math.pow(1 - p, 3);
     const angle = start + (total - start) * eased;
     needle.style.transform = `rotate(${angle}deg)`;
     needleAngle = angle % 360;
-    if (p < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      wheelSpinning = false;
-      finishUpgrade(angle % 360);
-    }
+    const sec = Math.floor(angle / 30);
+    if (sec !== lastSec) { lastSec = sec; sfxTick(); }
+    if (p < 1) requestAnimationFrame(frame);
+    else { wheelSpinning = false; finishUpgrade(angle % 360); }
   }
   requestAnimationFrame(frame);
 }
 
 $('improve-bar').onclick = () => {
   if (wheelSpinning) return;
-  if (!selectedMySkin || !inventory.includes(selectedMySkin)) {
-    toast('Выбери скин из инвентаря');
-    return;
-  }
-  if (!selectedTargetSkin) {
-    toast('Выбери цель');
-    return;
-  }
+  if (!selectedMySkin || !inventory.includes(selectedMySkin)) { toast('Выбери скин из инвентаря'); return; }
+  if (!selectedTargetSkin) { toast('Выбери цель'); return; }
 
   const my = getSkin(selectedMySkin);
   const target = getSkin(selectedTargetSkin);
   if (my.id === target.id) { toast('Выбери разные скины'); return; }
 
   const maxChance = Math.min(75, Math.round((my.price / target.price) * 100));
-  if (selectedChance > maxChance) {
-    toast(`Максимальный шанс для этой цели: ${maxChance}%`);
-    return;
-  }
+  if (selectedChance > maxChance) { toast(`Максимальный шанс для этой цели: ${maxChance}%`); return; }
 
-  // Списываем скин
   const idx = inventory.indexOf(my.id);
   if (idx > -1) inventory.splice(idx, 1);
 
   $('up-result').className = 'up-result';
   $('up-result').textContent = 'Крутим...';
 
-  // Сектор находится внизу (0° стрелки = вверх, сектор от 90° до 90°+chance*3.6)
-  // Конечный угол случайный
   const finalAngle = Math.random() * 360;
   spinNeedle(finalAngle);
 };
@@ -735,30 +876,27 @@ $('improve-bar').onclick = () => {
 function finishUpgrade(angle) {
   const my = getSkin(selectedMySkin);
   const target = getSkin(selectedTargetSkin);
-
-  // Сектор внизу: от 90° до 90° + chance*3.6 по часовой
   const sectorStart = 90;
   const sectorEnd = 90 + selectedChance * 3.6;
   const inSector = angle >= sectorStart && angle <= sectorEnd;
-
   const res = $('up-result');
 
   if (inSector) {
     balance += target.price;
     inventory.push(target.id);
     updateBalance();
+    sfxWin();
     res.className = 'up-result win';
     res.textContent = `УСПЕХ: ${target.name} — +${target.price} ₽`;
   } else {
+    sfxLose();
     res.className = 'up-result lose';
     res.textContent = `ПРОВАЛ: ${my.name} сгорел`;
   }
-
   selectedMySkin = null;
   renderUpgrader();
 }
 
-// ---------- Запуск ----------
 renderCases();
 renderUpgrader();
 updateBalance();

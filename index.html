@@ -292,23 +292,23 @@ const sfxClick=()=>playTone(900,0.04,'square',0.06);
 const sfxWin=()=>{playTone(523,0.15,'triangle',0.2);setTimeout(()=>playTone(659,0.15,'triangle',0.2),120);setTimeout(()=>playTone(784,0.25,'triangle',0.2),240)};
 const sfxLose=()=>{playTone(220,0.2,'sawtooth',0.15);setTimeout(()=>playTone(150,0.3,'sawtooth',0.15),150)};
 
-// ===== КРИВАЯ КЕЙСА: 10с быстро -> 5с замедление -> 5с очень медленно =====
+// ===== КРИВАЯ КЕЙСА: 10с быстро (0..0.5), 5с замедление (0.5..0.9), 5с медленно (0.9..1) =====
 function spinEase(p){
-  if (p < 0.5) return (p / 0.5) * 0.78;
-  if (p < 0.75) {
-    const t = (p - 0.5) / 0.25;
-    return 0.78 + (t * t * 0.18);
+  if(p < 0.5) return p;
+  if(p < 0.75){
+    const t=(p-0.5)/0.25;
+    return 0.5 + t*t*0.4;
   }
-  const t = (p - 0.75) / 0.25;
-  return 0.96 + t * 0.04;
+  const t=(p-0.75)/0.25;
+  return 0.9 + t*0.1;
 }
 
-// ===== КРИВАЯ СТРЕЛКИ АПГРЕЙДА =====
+// ===== КРИВАЯ СТРЕЛКИ =====
 function upEase(p){
-  if(p < 0.15) return (p / 0.15) * (p / 0.15) * 0.08;
-  if(p < 0.85) return 0.08 + ((p - 0.15) / 0.7) * 0.8;
-  const t = (p - 0.85) / 0.15;
-  return 0.88 + (1 - Math.pow(1 - t, 2)) * 0.12;
+  if(p < 0.15) return (p/0.15)*(p/0.15)*0.08;
+  if(p < 0.85) return 0.08 + ((p-0.15)/0.7)*0.8;
+  const t=(p-0.85)/0.15;
+  return 0.88 + (1-Math.pow(1-t,2))*0.12;
 }
 
 function wType(n){
@@ -424,8 +424,8 @@ let profile={name:'Игрок',email:'',avatar:'👤',frame:'f1',logged:false};
 let stats={casesOpened:0,caseCounts:{},upgrades:0,upgradeWins:0,bestSkin:null,spent:0,earned:0};
 let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=50,wheelBusy=false,mult=1;
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('cruiser_v15',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v15')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
+function save(){try{localStorage.setItem('cruiser_v16',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v16')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
 load();
 const getSkin=id=>SKINS.find(s=>s.id===id);
 const updBal=()=>$('balance').textContent=balance;

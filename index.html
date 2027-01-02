@@ -675,14 +675,15 @@ $('improve-bar').onclick=()=>{
   else    off=s+3+Math.random()*(354-s);      // мимо сектора
   const t=(180+off)%360;                      // угол, где стоит сектор относительно верха
 
-  // докручиваем вперёд от текущего положения: 5 оборотов + поправка до нужного угла
+  // считаем от ПОЛНОГО накопленного угла — стрелка всегда едет только вправо
   const cur=parseFloat(needleOrbit.dataset.angle||'0');
-  const delta=((t-cur)%360+360)%360;
-  const total=cur+360*5+delta;
+  const curMod=((cur%360)+360)%360;
+  const delta=((t-curMod)%360+360)%360;
+  const total=cur+360*5+delta;                // минимум 5 оборотов вперёд всегда
 
   needleOrbit.style.transition='transform 4s cubic-bezier(.2,.8,.2,1)';
   needleOrbit.style.transform=`rotate(${total}deg)`;
-  needleOrbit.dataset.angle=total%360;
+  needleOrbit.dataset.angle=total;            // храним полный угол, без остатка!
 
   initAudio();
   let ticks=0;
@@ -690,7 +691,7 @@ $('improve-bar').onclick=()=>{
 
   setTimeout(()=>{
     clearInterval(timer);
-    const fa=total%360;                       // где остановилась стрелка
+    const fa=((total%360)+360)%360;           // где остановилась стрелка
     const inS=((fa-180+360)%360)<=s;          // попала ли в оранжевый сектор
     const res=$('up-result');
     if(inS){

@@ -64,59 +64,26 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 /* ===== АПГРЕЙДЕР ===== */
 .up-top{text-align:center;padding:4px 0}
 .up-top h2{font-size:15px;letter-spacing:3px;color:#fd0}
-
 .chance-row{display:flex;gap:5px;margin:6px 0 10px}
 .chance-btn{flex:1;padding:9px 4px;background:#111823;border-radius:8px;color:#8b949e;font-size:12px;font-weight:800;cursor:pointer}
 .chance-btn.active{background:linear-gradient(135deg,#fd0,#fb0);color:#0a0e14;border-color:#fd0}
-
 .wheel-area{display:flex;justify-content:center;align-items:center;height:320px;position:relative}
 .wheel-ring{position:relative;width:260px;height:260px}
-
-.wheel-bg{
-  position:absolute;inset:-14px;border-radius:50%;
-  background:radial-gradient(circle,#1a2332 40%,#0d1420 85%);
-  border:4px solid #2a374a;
-  box-shadow:inset 0 0 60px #000,0 0 30px #000a;
-}
+.wheel-bg{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,#1a2332 40%,#0d1420 85%);border:4px solid #2a374a;box-shadow:inset 0 0 60px #000,0 0 30px #000a}
 .wheel-ticks{position:absolute;inset:-14px;width:288px;height:288px;pointer-events:none}
-.wheel-arc{
-  position:absolute;inset:-14px;width:288px;height:288px;
-  transform:rotate(90deg);pointer-events:none;
-}
-
-.needle-orbit{
-  position:absolute;inset:-14px;width:288px;height:288px;
-  z-index:20;pointer-events:none;will-change:transform;
-}
-.needle{
-  position:absolute;left:50%;top:50%;width:0;height:0;
-  transform-origin:0 0;
-}
-.needle:before{
-  content:'';position:absolute;left:-15px;top:-158px;width:30px;height:54px;
-  background:linear-gradient(to top,#ffd700,#ff8c00);
-  clip-path:polygon(50% 0,100% 100%,0 100%);
-  filter:drop-shadow(0 0 14px #ffd700cc);
-}
-.needle:after{
-  content:'';position:absolute;left:-14px;top:-14px;width:28px;height:28px;
-  border-radius:50%;background:radial-gradient(circle,#ffe680,#ffb300);
-  box-shadow:0 0 16px #ffd700;
-}
-
-.wheel-center{
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  z-index:15;text-align:center;pointer-events:none;width:170px;
-}
+.wheel-arc{position:absolute;inset:-14px;width:288px;height:288px;transform:rotate(90deg);pointer-events:none}
+.needle-orbit{position:absolute;inset:-14px;width:288px;height:288px;z-index:20;pointer-events:none;will-change:transform}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+.needle:before{content:'';position:absolute;left:-15px;top:-158px;width:30px;height:54px;background:linear-gradient(to top,#ffd700,#ff8c00);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 14px #ffd700cc)}
+.needle:after{content:'';position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#ffe680,#ffb300);box-shadow:0 0 16px #ffd700}
+.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:15;text-align:center;pointer-events:none;width:170px}
 .wheel-center .pct{font-size:44px;font-weight:900;color:#fff;text-shadow:0 2px 14px #000;line-height:1}
 .wheel-center small{display:block;font-size:14px;color:#ffd700;font-weight:800;margin-top:4px}
-
 .wheel-labels{position:absolute;inset:-14px;pointer-events:none;z-index:16}
 .wheel-labels span{position:absolute;font-size:12px;color:#8b949e;font-weight:800;opacity:.9}
 .wheel-labels span:nth-child(1){top:10px;left:50%;transform:translateX(-50%)}
 .wheel-labels span:nth-child(2){top:50%;right:8px;transform:translateY(-50%)}
 .wheel-labels span:nth-child(3){top:50%;left:8px;transform:translateY(-50%)}
-
 .up-panels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .up-panel{background:#111823;border-radius:10px;min-height:180px;padding:8px;display:flex;flex-direction:column}
 .up-panel .panel-title{font-size:10px;color:#8b949e;text-align:center;margin-bottom:6px}
@@ -125,16 +92,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .slot img{width:95px;height:68px;object-fit:contain}
 .slot .slot-name{color:#e6edf3;font-size:11px;font-weight:700}
 .slot .slot-price{color:#fd0;font-size:11px;font-weight:800}
-
-.improve-bar{
-  margin:10px 0 6px;height:44px;border-radius:10px;
-  background:linear-gradient(90deg,#5a4a00,#fd0,#5a4a00);
-  display:flex;align-items:center;justify-content:center;
-  font-weight:900;color:#0a0e14;letter-spacing:2px;cursor:pointer;
-  font-size:14px;opacity:.45;pointer-events:none;
-}
+.improve-bar{margin:10px 0 6px;height:44px;border-radius:10px;background:linear-gradient(90deg,#5a4a00,#fd0,#5a4a00);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e14;letter-spacing:2px;cursor:pointer;font-size:14px;opacity:.45;pointer-events:none}
 .improve-bar.ready{opacity:1;pointer-events:auto}
-
 .list-box{background:#111823;border-radius:10px;padding:8px}
 .list-box h3{font-size:10px;color:#8b949e;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
 .skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px;max-height:230px;overflow-y:auto}
@@ -145,11 +104,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .skin-card .sc-price{font-size:8px;color:#fd0;font-weight:800}
 .skin-card .sc-count{position:absolute;top:2px;right:2px;background:#fd0;color:#0a0e14;font-size:7px;font-weight:900;padding:1px 3px;border-radius:5px}
 .skin-card .sc-sell{position:absolute;top:2px;left:2px;background:#f85149;color:#fff;font-size:6px;font-weight:900;padding:1px 3px;border-radius:5px;cursor:pointer;border:none}
-.skin-card .sc-lock{
-  position:absolute;inset:0;border-radius:8px;background:#000a;
-  display:flex;align-items:center;justify-content:center;font-size:22px;
-  color:#8b949e;
-}
+.skin-card .sc-lock{position:absolute;inset:0;border-radius:8px;background:#000a;display:flex;align-items:center;justify-content:center;font-size:22px;color:#8b949e}
 .skin-card.locked{cursor:not-allowed}
 .empty-note{font-size:10px;color:#8b949e;text-align:center;padding:20px 0}
 .up-result{margin-top:8px;padding:8px;background:#0d1420;border-radius:8px;font-size:11px;text-align:center;min-height:38px;display:flex;align-items:center;justify-content:center}
@@ -477,8 +432,8 @@ let profile={name:'Игрок',email:'',avatar:'👤',frame:'f1',logged:false};
 let stats={casesOpened:0,caseCounts:{},upgrades:0,upgradeWins:0,bestSkin:null,spent:0,earned:0};
 let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=75,wheelBusy=false,mult=1;
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('cruiser_v21',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v21')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
+function save(){try{localStorage.setItem('cruiser_v22',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v22')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
 load();
 const getSkin=id=>SKINS.find(s=>s.id===id);
 const updBal=()=>$('balance').textContent=balance;
@@ -722,8 +677,12 @@ $('improve-bar').onclick=()=>{
 
   setTimeout(()=>{
     clearInterval(timer);
-    const fa=total%360;
-    const inS=fa>=90&&fa<=90+selCh*3.6;
+
+    // ВАЖНО: проверяем угол острия стрелки, а не всей орбиты
+    const fa = total % 360;
+    const arrowAngle = (360 - fa) % 360;
+    const inS = arrowAngle >= 90 && arrowAngle <= 90 + selCh * 3.6;
+
     const res=$('up-result');
     if(inS){
       stats.upgradeWins++;

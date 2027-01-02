@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>CRUISER</title>
+<title>CRUISER — Апгрейдер</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0b0f16;color:#e6edf3;font:13px/1.4 'Segoe UI',system-ui,sans-serif;padding:10px;min-height:100vh;overflow-x:hidden}
@@ -61,33 +61,66 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .mult-btn{flex:1;padding:7px;background:#111823;border-radius:8px;color:#8b949e;font-size:11px;font-weight:800;cursor:pointer}
 .mult-btn.active{background:#fd0;color:#0a0e14;border-color:#fd0}
 
-/* ===== АПГРЕЙДЕР ===== */
+/* ===== АПГРЕЙДЕР КАК НА СКРИНШОТЕ ===== */
 .up-top{text-align:center;padding:4px 0}
 .up-top h2{font-size:15px;letter-spacing:3px;color:#fd0}
-.wheel-area{display:flex;justify-content:center;align-items:center;height:250px;position:relative}
-.wheel-ring{position:relative;width:220px;height:220px}
-.wheel-bg{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#1a2332 30%,#0d1420 75%);border:6px solid #3a2a1a;box-shadow:inset 0 0 40px #000,0 0 24px #0008}
-.sector-svg{position:absolute;inset:0;width:220px;height:220px;transform:rotate(90deg);pointer-events:none}
-.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;z-index:10;will-change:transform}
-.needle:before{content:'';position:absolute;left:-9px;top:-112px;width:18px;height:112px;background:linear-gradient(to top,#fd0,#f80);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 10px #fd0c)}
-.needle:after{content:'';position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffe680,#fd0);box-shadow:0 0 14px #fd0}
-.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;width:150px}
-.wheel-center .pct{font-size:34px;font-weight:900;color:#fff;text-shadow:0 2px 10px #000}
-.wheel-center small{display:block;font-size:12px;color:#fd0;font-weight:800;margin-top:2px}
+.wheel-area{display:flex;justify-content:center;align-items:center;height:300px;position:relative}
+.wheel-ring{position:relative;width:260px;height:260px}
+.wheel-bg{
+  position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,#1a2332 30%,#0d1420 75%);
+  border:10px solid #3a2a1a;
+  box-shadow:inset 0 0 60px #000,0 0 24px #0008;
+}
+.wheel-arc{
+  position:absolute;inset:0;width:260px;height:260px;transform:rotate(90deg);
+  pointer-events:none;
+}
+.needle{
+  position:absolute;left:50%;top:50%;width:0;height:0;
+  transform-origin:0 0;z-index:10;will-change:transform;
+}
+.needle:before{
+  content:'';position:absolute;left:-12px;top:-126px;width:24px;height:126px;
+  background:linear-gradient(to top,#fd0,#f80);
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+  filter:drop-shadow(0 0 12px #fd0c);
+}
+.needle:after{
+  content:'';position:absolute;left:-14px;top:-14px;width:28px;height:28px;
+  border-radius:50%;background:radial-gradient(circle,#ffe680,#fd0);
+  box-shadow:0 0 16px #fd0;
+}
+.wheel-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:8;text-align:center;pointer-events:none;width:170px;
+}
+.wheel-center .pct{font-size:42px;font-weight:900;color:#fff;text-shadow:0 2px 12px #000}
+.wheel-center small{display:block;font-size:14px;color:#fd0;font-weight:800;margin-top:2px}
 .wheel-labels{position:absolute;inset:0;pointer-events:none;z-index:9}
-.wheel-labels span{position:absolute;font-size:10px;color:#c9d1d9;font-weight:800;opacity:.8}
-.wheel-labels span:nth-child(1){top:14px;left:50%;transform:translateX(-50%)}
-.wheel-labels span:nth-child(2){top:50%;right:16px;transform:translateY(-50%)}
-.wheel-labels span:nth-child(3){top:50%;left:16px;transform:translateY(-50%)}
-.up-panels,.up-lists{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.up-panel{background:#111823;border-radius:10px;min-height:160px;padding:8px;display:flex;flex-direction:column}
+.wheel-labels span{position:absolute;font-size:11px;color:#c9d1d9;font-weight:800;opacity:.8}
+.wheel-labels span:nth-child(1){top:16px;left:50%;transform:translateX(-50%)}
+.wheel-labels span:nth-child(2){top:50%;right:20px;transform:translateY(-50%)}
+.wheel-labels span:nth-child(3){top:50%;left:20px;transform:translateY(-50%)}
+.up-actions{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.act-btn{width:42px;height:42px;border-radius:10px;background:#111823;border:1px solid #1f2a3a;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+.act-btn.on{border-color:#fd0;background:#1f2a3a}
+.up-banner{
+  margin:8px 0;height:46px;border-radius:10px;
+  background:linear-gradient(90deg,#1f2a3a,#2a374a,#1f2a3a);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;letter-spacing:4px;font-size:16px;color:#c9d1d9;
+  border:1px solid #2a374a;text-transform:uppercase;
+}
+.up-panels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.up-panel{background:#111823;border-radius:10px;min-height:170px;padding:8px;display:flex;flex-direction:column}
 .up-panel .panel-title{font-size:10px;color:#8b949e;text-align:center;margin-bottom:6px}
 .slot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #2a374a;border-radius:8px;color:#8b949e;font-size:11px;text-align:center;gap:4px;padding:6px;background:#0d1420}
 .slot.filled{border-style:solid;border-color:#fd0}
 .slot img{width:95px;height:68px;object-fit:contain}
 .slot .slot-name{color:#e6edf3;font-size:11px;font-weight:700}
 .slot .slot-price{color:#fd0;font-size:11px;font-weight:800}
-.improve-bar{margin:10px 0 6px;height:40px;border-radius:10px;background:linear-gradient(90deg,#5a4a00,#fd0,#5a4a00);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e14;letter-spacing:2px;cursor:pointer;font-size:14px;opacity:.45;pointer-events:none}
+.improve-bar{margin:10px 0 6px;height:44px;border-radius:10px;background:linear-gradient(90deg,#5a4a00,#fd0,#5a4a00);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e14;letter-spacing:2px;cursor:pointer;font-size:14px;opacity:.45;pointer-events:none}
 .improve-bar.ready{opacity:1;pointer-events:auto}
 .chance-row{display:flex;gap:5px;margin-bottom:8px}
 .chance-btn{flex:1;padding:7px;background:#111823;border-radius:7px;color:#8b949e;font-size:11px;font-weight:800;cursor:pointer}
@@ -134,6 +167,9 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .frame-grid,.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
 .frame-opt,.avatar-opt{height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#111823;cursor:pointer;font-size:18px}
 .frame-opt.active,.avatar-opt.active{border-color:#fd0}
+.addbal-box{margin-top:8px;display:flex;gap:8px;align-items:center;background:#111823;border:1px solid #1f2a3a;border-radius:10px;padding:10px}
+.addbal-box input[type=range]{flex:1}
+.addbal-box b{color:#fd0;font-size:12px}
 </style>
 </head>
 <body>
@@ -186,8 +222,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
   <div class="wheel-area">
     <div class="wheel-ring">
       <div class="wheel-bg"></div>
-      <svg class="sector-svg" viewBox="0 0 220 220">
-        <circle id="sector-arc" cx="110" cy="110" r="94" fill="none" stroke="#fd0" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 590.6"/>
+      <svg class="wheel-arc" viewBox="0 0 260 260">
+        <circle id="sector-arc" cx="130" cy="130" r="118" fill="none" stroke="#fd0" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 741"/>
       </svg>
       <div class="wheel-labels"><span>100%</span><span>50%</span><span>50%</span></div>
       <div class="needle" id="needle"></div>
@@ -197,10 +233,19 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
       </div>
     </div>
   </div>
+
+  <div class="up-actions">
+    <div class="act-btn" id="act-fast">⚡</div>
+    <div class="act-btn on" id="act-sound">🔊</div>
+  </div>
+
+  <div class="up-banner">АПГРЕЙД</div>
+
   <div class="up-panels">
     <div class="up-panel"><div class="panel-title">Выберите предмет</div><div class="slot" id="slot-my"><div>Нажми на скин слева внизу</div></div></div>
     <div class="up-panel"><div class="panel-title">Выберите предмет</div><div class="slot" id="slot-target"><div>Нажми на скин справа внизу</div></div></div>
   </div>
+
   <div class="improve-bar" id="improve-bar">АПГРЕЙД</div>
   <div class="chance-row">
     <button class="chance-btn" data-chance="10">10%</button>
@@ -208,11 +253,19 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
     <button class="chance-btn active" data-chance="50">50%</button>
     <button class="chance-btn" data-chance="75">75%</button>
   </div>
+
   <div class="up-lists">
     <div class="list-box"><h3>Мои скины</h3><div class="skin-grid" id="my-skins"></div></div>
     <div class="list-box"><h3>Выберите скин <input id="search" placeholder="Поиск..." style="background:#0d1420;border:1px solid #1f2a3a;border-radius:6px;color:#e6edf3;font-size:9px;padding:2px 5px;width:70px"></h3><div class="skin-grid" id="target-skins"></div></div>
   </div>
+
   <div class="up-result" id="up-result">Выбери скин и цель</div>
+
+  <div class="addbal-box">
+    <span style="font-size:11px;color:#8b949e">Добавить баланс</span>
+    <input type="range" id="add-bal" min="0" max="10000" step="100" value="0">
+    <b id="add-bal-val">0 ₽</b>
+  </div>
 </div>
 
 <div class="view" id="view-battles"><div id="battle-list"></div></div>
@@ -250,7 +303,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 <div class="toast" id="toast"></div>
 
 <script>
-let audioCtx=null,clickBuffer=null,lastTick=0;
+let audioCtx=null,clickBuffer=null,lastTick=0,sfxEnabled=true;
 function initAudio(){
   if(!audioCtx){
     audioCtx=new(window.AudioContext||window.webkitAudioContext)();
@@ -264,6 +317,7 @@ function initAudio(){
 document.addEventListener('touchstart',initAudio,{passive:true});
 document.addEventListener('mousedown',initAudio,{passive:true});
 function sfxTick(){
+  if(!sfxEnabled)return;
   const n=performance.now();
   if(n-lastTick<50)return;
   lastTick=n;
@@ -278,6 +332,7 @@ function sfxTick(){
   }catch(e){}
 }
 function playTone(f,d,t='sine',v=0.18){
+  if(!sfxEnabled)return;
   try{
     initAudio();
     const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -405,8 +460,8 @@ let profile={name:'Игрок',email:'',avatar:'👤',frame:'f1',logged:false};
 let stats={casesOpened:0,caseCounts:{},upgrades:0,upgradeWins:0,bestSkin:null,spent:0,earned:0};
 let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=50,wheelBusy=false,mult=1;
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('cruiser_v19',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v19')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
+function save(){try{localStorage.setItem('cruiser_v20',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v20')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
 load();
 const getSkin=id=>SKINS.find(s=>s.id===id);
 const updBal=()=>$('balance').textContent=balance;
@@ -455,7 +510,7 @@ function renderDrops(c){const grid=$('drops-grid');grid.innerHTML='';const total
 $('back-btn').onclick=()=>{$('case-grid').style.display='block';$('case-play').style.display='none';currentCase=null};
 document.querySelectorAll('.mult-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mult-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');mult=+b.dataset.mult;sfxClick()});
 
-// ===== ВРАЩЕНИЕ КЕЙСА: 40 ЭЛЕМЕНТОВ, 4 СЕКУНДЫ, CSS TRANSITION =====
+// ===== ВРАЩЕНИЕ КЕЙСА: 40 ЭЛЕМЕНТОВ, 4 СЕК, ЗВУК ПО ГРАНИЦАМ =====
 $('spin-btn').onclick=()=>{
   if(!currentCase||spinning)return;
   const totalCost=currentCase.price*mult;
@@ -483,11 +538,20 @@ $('spin-btn').onclick=()=>{
   tr.style.transform=`translate3d(${toX}px,0,0)`;
 
   initAudio();
-  let ticks=0;
-  const timer=setInterval(()=>{sfxTick();ticks++;if(ticks>=22)clearInterval(timer)},200);
+  let lastIdx=-1;
+  const startT=performance.now();
+  const DUR=4000;
+  function follow(now){
+    const p=Math.min(1,(now-startT)/DUR);
+    const e=1-Math.pow(1-p,3);
+    const x=toX*e;
+    const idx=Math.floor((-x+wrap/2-8)/116);
+    if(idx!==lastIdx){lastIdx=idx;if(p<0.98)sfxTick();}
+    if(p<1)requestAnimationFrame(follow);
+  }
+  requestAnimationFrame(follow);
 
   setTimeout(()=>{
-    clearInterval(timer);
     tr.children[WI].classList.add('win');
     let sum=0;
     winners.forEach(w=>{sum+=w.price;stats.earned+=w.price;if(!stats.bestSkin||w.price>stats.bestSkin.price)stats.bestSkin=w;inventory.push(w.id)});
@@ -502,7 +566,7 @@ function renderMy(){const b=$('my-skins');b.innerHTML='';if(!inventory.length){b
 function renderTg(){const b=$('target-skins');b.innerHTML='';const q=($('search')?.value||'').toLowerCase();[...SKINS].sort((x,y)=>x.price-y.price).filter(s=>!q||s.name.toLowerCase().includes(q)).forEach(s=>{const el=document.createElement('div');el.className='skin-card'+(selTg===s.id?' selected':'');el.innerHTML=`<img src="${skinSVG(s)}"><div class="sc-name">${s.name}</div><div class="sc-price">${s.price} ₽</div>`;el.onclick=()=>{selTg=s.id;sfxClick();renderTg();renderSlots();checkReady()};b.appendChild(el)})}
 function renderSlots(){const m=$('slot-my'),t=$('slot-target');if(selMy&&inventory.includes(selMy)){const s=getSkin(selMy);m.className='slot filled';m.innerHTML=`<img src="${skinSVG(s)}"><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}else{m.className='slot';m.innerHTML='<div>Нажми на скин слева внизу</div>'}if(selTg){const s=getSkin(selTg);t.className='slot filled';t.innerHTML=`<img src="${skinSVG(s)}"><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}else{t.className='slot';t.innerHTML='<div>Нажми на скин справа внизу</div>'}}
 function updSector(){
-  const r=94,c=2*Math.PI*r,len=c*(selCh/100);
+  const r=118,c=2*Math.PI*r,len=c*(selCh/100);
   $('sector-arc').setAttribute('stroke-dasharray',`${len} ${c}`);
   $('wheel-pct').textContent=selCh.toFixed(2)+'%';
   $('wheel-label').textContent=selCh<=10?'Низкий шанс':selCh<=25?'Ниже среднего':selCh<=50?'Средний шанс':'Высокий шанс';
@@ -511,7 +575,7 @@ document.querySelectorAll('.chance-btn').forEach(b=>b.onclick=()=>{if(wheelBusy)
 function checkReady(){$('improve-bar').classList.toggle('ready',!!(selMy&&selTg&&!wheelBusy))}
 $('search').oninput=()=>renderTg();
 
-// ===== СТРЕЛКА: 4 СЕКУНДЫ, CSS TRANSITION =====
+// ===== СТРЕЛКА АПГРЕЙДА: 4 СЕК, ЗВУК ПО СЕКТОРАМ =====
 $('improve-bar').onclick=()=>{
   if(wheelBusy)return;
   if(!selMy||!inventory.includes(selMy)){toast('Выбери скин из инвентаря');return}
@@ -532,11 +596,20 @@ $('improve-bar').onclick=()=>{
   needle.dataset.angle=total%360;
 
   initAudio();
-  let ticks=0;
-  const timer=setInterval(()=>{sfxTick();ticks++;if(ticks>=22)clearInterval(timer)},200);
+  let lastSec=-1;
+  const startT=performance.now();
+  const DUR=4000;
+  function follow(now){
+    const p=Math.min(1,(now-startT)/DUR);
+    const e=1-Math.pow(1-p,3);
+    const a=startAngle+(total-startAngle)*e;
+    const sec=Math.floor(a/15);
+    if(sec!==lastSec){lastSec=sec;if(p<0.98)sfxTick();}
+    if(p<1)requestAnimationFrame(follow);
+  }
+  requestAnimationFrame(follow);
 
   setTimeout(()=>{
-    clearInterval(timer);
     const fa=total%360;
     const inS=fa>=90&&fa<=90+selCh*3.6;
     const res=$('up-result');
@@ -547,6 +620,8 @@ $('improve-bar').onclick=()=>{
 };
 
 $('bonus-btn').onclick=()=>{const last=localStorage.getItem('cruiser_bonus'),now=Date.now();if(last&&now-last<24*60*60*1000){toast('Бонус уже получен');return}localStorage.setItem('cruiser_bonus',now);balance+=500;updBal();save();sfxWin();toast('Бонус: +500 ₽')};
+$('add-bal').oninput=()=>{$('add-bal-val').textContent=$('add-bal').value+' ₽'};
+$('act-sound').onclick=()=>{sfxEnabled=!sfxEnabled;$('act-sound').classList.toggle('on',sfxEnabled)};
 
 applyProfile();renderFeed();renderCases();renderUp();renderBattles();renderFrames();renderAvatars();updBal();updSector();
 window.addEventListener('beforeunload',save);

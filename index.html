@@ -8,7 +8,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0b0f16;color:#e6edf3;font:13px/1.4 'Segoe UI',system-ui,sans-serif;padding:10px;min-height:100vh;overflow-x:hidden}
 header,.case-card,.roulette-wrap,.up-panel,.list-box,.result-box,.up-result,.skin-card,.improve-bar,.chance-btn,.btn,.toast,.drop-card,.acc-modal,.acc-stat,.live-feed,.tab,.mult-btn,.bonus-btn,.theme-btn,.auth-box,.battle-card,.frame-opt,.avatar-opt{border:1px solid #1f2a3a}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#111823;border-radius:12px;margin-bottom:10px}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(135deg,#111823,#0d1420);border-radius:12px;margin-bottom:10px}
 .logo{font-size:18px;font-weight:900;color:#fff}
 .logo b{color:#f85149}
 .header-right{display:flex;align-items:center;gap:6px}
@@ -60,18 +60,25 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .mult-row{display:flex;gap:5px;margin:6px 0}
 .mult-btn{flex:1;padding:7px;background:#111823;border-radius:8px;color:#8b949e;font-size:11px;font-weight:800;cursor:pointer}
 .mult-btn.active{background:#fd0;color:#0a0e14;border-color:#fd0}
+
+/* ===== АПГРЕЙДЕР КАК НА ФОТО ===== */
 .up-top{text-align:center;padding:4px 0}
 .up-top h2{font-size:15px;letter-spacing:3px;color:#fd0}
-.wheel-area{display:flex;justify-content:center;align-items:center;height:230px;position:relative}
-.wheel-ring{position:relative;width:200px;height:200px}
-.wheel-bg{position:absolute;inset:0;border-radius:50%;background:#111823;border:5px solid #2a374a}
-.sector-svg{position:absolute;inset:0;width:200px;height:200px;transform:rotate(90deg);pointer-events:none}
-.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;z-index:10}
-.needle:before{content:'';position:absolute;left:-7px;top:-102px;width:14px;height:102px;background:#fd0;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.needle:after{content:'';position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#fd0}
-.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none}
-.wheel-center .pct{font-size:32px;font-weight:900;color:#fff}
-.wheel-center small{display:block;font-size:11px;color:#fd0;font-weight:700}
+.wheel-area{display:flex;justify-content:center;align-items:center;height:250px;position:relative}
+.wheel-ring{position:relative;width:220px;height:220px}
+.wheel-bg{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#1a2332 30%,#0d1420 75%);border:6px solid #3a2a1a;box-shadow:inset 0 0 40px #000,0 0 24px #0008}
+.sector-svg{position:absolute;inset:0;width:220px;height:220px;transform:rotate(90deg);pointer-events:none}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;z-index:10;will-change:transform}
+.needle:before{content:'';position:absolute;left:-9px;top:-112px;width:18px;height:112px;background:linear-gradient(to top,#fd0,#f80);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 10px #fd0c)}
+.needle:after{content:'';position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffe680,#fd0);box-shadow:0 0 14px #fd0}
+.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;width:150px}
+.wheel-center .pct{font-size:34px;font-weight:900;color:#fff;text-shadow:0 2px 10px #000}
+.wheel-center small{display:block;font-size:12px;color:#fd0;font-weight:800;margin-top:2px}
+.wheel-labels{position:absolute;inset:0;pointer-events:none;z-index:9}
+.wheel-labels span{position:absolute;font-size:10px;color:#c9d1d9;font-weight:800;opacity:.8}
+.wheel-labels span:nth-child(1){top:14px;left:50%;transform:translateX(-50%)}
+.wheel-labels span:nth-child(2){top:50%;right:16px;transform:translateY(-50%)}
+.wheel-labels span:nth-child(3){top:50%;left:16px;transform:translateY(-50%)}
 .up-panels,.up-lists{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .up-panel{background:#111823;border-radius:10px;min-height:160px;padding:8px;display:flex;flex-direction:column}
 .up-panel .panel-title{font-size:10px;color:#8b949e;text-align:center;margin-bottom:6px}
@@ -80,11 +87,11 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .slot img{width:95px;height:68px;object-fit:contain}
 .slot .slot-name{color:#e6edf3;font-size:11px;font-weight:700}
 .slot .slot-price{color:#fd0;font-size:11px;font-weight:800}
-.improve-bar{margin:10px 0 6px;height:40px;border-radius:10px;background:#8a6d00;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e14;letter-spacing:2px;cursor:pointer;font-size:14px;opacity:.45;pointer-events:none}
+.improve-bar{margin:10px 0 6px;height:40px;border-radius:10px;background:linear-gradient(90deg,#5a4a00,#fd0,#5a4a00);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0a0e14;letter-spacing:2px;cursor:pointer;font-size:14px;opacity:.45;pointer-events:none}
 .improve-bar.ready{opacity:1;pointer-events:auto}
 .chance-row{display:flex;gap:5px;margin-bottom:8px}
 .chance-btn{flex:1;padding:7px;background:#111823;border-radius:7px;color:#8b949e;font-size:11px;font-weight:800;cursor:pointer}
-.chance-btn.active{background:#fd0;color:#0a0e14;border-color:#fd0}
+.chance-btn.active{background:linear-gradient(135deg,#fd0,#fb0);color:#0a0e14;border-color:#fd0}
 .list-box{background:#111823;border-radius:10px;padding:8px}
 .list-box h3{font-size:10px;color:#8b949e;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
 .skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px;max-height:230px;overflow-y:auto}
@@ -179,11 +186,15 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
   <div class="wheel-area">
     <div class="wheel-ring">
       <div class="wheel-bg"></div>
-      <svg class="sector-svg" viewBox="0 0 200 200">
-        <circle id="sector-arc" cx="100" cy="100" r="86" fill="none" stroke="#fd0" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 540"/>
+      <svg class="sector-svg" viewBox="0 0 220 220">
+        <circle id="sector-arc" cx="110" cy="110" r="94" fill="none" stroke="#fd0" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 590.6"/>
       </svg>
+      <div class="wheel-labels"><span>100%</span><span>50%</span><span>50%</span></div>
       <div class="needle" id="needle"></div>
-      <div class="wheel-center"><div class="pct" id="wheel-pct">50.00%</div><small id="wheel-label">Средний шанс</small></div>
+      <div class="wheel-center">
+        <div class="pct" id="wheel-pct">50.00%</div>
+        <small id="wheel-label">Средний шанс</small>
+      </div>
     </div>
   </div>
   <div class="up-panels">
@@ -239,7 +250,6 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 <div class="toast" id="toast"></div>
 
 <script>
-// ===== АУДИО =====
 let audioCtx=null,clickBuffer=null,lastTick=0;
 function initAudio(){
   if(!audioCtx){
@@ -282,7 +292,6 @@ const sfxClick=()=>playTone(900,0.04,'square',0.06);
 const sfxWin=()=>{playTone(523,0.15,'triangle',0.2);setTimeout(()=>playTone(659,0.15,'triangle',0.2),120);setTimeout(()=>playTone(784,0.25,'triangle',0.2),240)};
 const sfxLose=()=>{playTone(220,0.2,'sawtooth',0.15);setTimeout(()=>playTone(150,0.3,'sawtooth',0.15),150)};
 
-// ===== SVG СКИНОВ =====
 function wType(n){
   n=n.toLowerCase();
   if(/(керамбит|бабочк|байонет|охотничий|флип|тычковый|штык|нож|m9)/.test(n))return 'knife';
@@ -306,20 +315,15 @@ function skinSVG(s){
   else sh=`<g transform="translate(24,38)"><path d="M0 20L94 20L110 10L166 10L166 24L114 24L100 36L24 36Z" fill="url(#g)" stroke="${r}" stroke-width="2"/><rect x="116" y="24" width="20" height="18" rx="2" fill="${r}" opacity=".85"/><path d="M86 12L110 10" stroke="${r}" stroke-width="3"/></g>`;
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2636"/><stop offset="1" stop-color="#0a0f16"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${r}" stop-opacity=".98"/><stop offset="1" stop-color="${r}" stop-opacity=".3"/></linearGradient><radialGradient id="gl" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="${r}" stop-opacity=".22"/><stop offset="1" stop-color="${r}" stop-opacity="0"/></radialGradient></defs><rect width="200" height="120" fill="url(#b)"/><rect width="200" height="120" fill="url(#gl)"/><rect y="108" width="200" height="12" fill="${r}"/>${sh}<text x="100" y="16" fill="${r}" font-family="sans-serif" font-size="9" font-weight="800" text-anchor="middle">${w}</text><text x="100" y="100" fill="#c9d1d9" font-family="sans-serif" font-size="7" text-anchor="middle">${f}</text></svg>`);
 }
-
-// ===== SVG КЕЙСОВ =====
 const CASE_PALETTES=[['#8b1a1a','#3a0a0a','#f85149'],['#1a4a8b','#0a1f3a','#58a6ff'],['#8b5a1a','#3a250a','#fd0'],['#1a6b3a','#0a2a1a','#3fb950'],['#5a1a8b','#250a3a','#bc8cff'],['#2a2a2a','#111','#c9d1d9'],['#8b1a6b','#3a0a2a','#f778ba'],['#1a6b6b','#0a2a2a','#39c5cf']];
 function caseSVG(c){
   const P=CASE_PALETTES[c.palIdx||0],dark=P[1],main=P[0],accent=P[2];
   const snow=c.snow?`<path d="M30 28Q60 18 90 26Q120 20 150 28Q180 22 210 28L210 36L30 36Z" fill="#fff" opacity=".85"/>`:'';
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="180" viewBox="0 0 260 180"><defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${main}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${accent}" stop-opacity=".8"/><stop offset="1" stop-color="${main}"/></linearGradient></defs><ellipse cx="130" cy="158" rx="95" ry="14" fill="#0008"/><g transform="translate(35,42)"><rect x="0" y="12" width="190" height="88" rx="8" fill="url(#body)" stroke="${accent}" stroke-width="2"/><rect x="-4" y="0" width="198" height="28" rx="8" fill="url(#lid)" stroke="${accent}" stroke-width="2"/><rect x="14" y="12" width="18" height="34" rx="3" fill="${accent}" opacity=".9"/><rect x="158" y="12" width="18" height="34" rx="3" fill="${accent}" opacity=".9"/><rect x="72" y="58" width="46" height="34" rx="6" fill="#0d1420" stroke="${accent}" stroke-width="2"/><text x="95" y="78" fill="${accent}" font-family="sans-serif" font-size="10" font-weight="900" text-anchor="middle">${c.label||'CS'}</text>${snow}</g></svg>`);
 }
-
-// ===== ДАННЫЕ =====
 const RIFLE=['AK-47','M4A4','M4A1-S','FAMAS','Galil AR','SG 553','AUG'],PIST=['Glock-18','USP-S','P250','Desert Eagle','Five-SeveN','Tec-9','CZ75-Auto','R8 Revolver','P2000'],SMG=['MP9','MAC-10','MP7','UMP-45','P90','PP-Bizon','MP5-SD'],SHOT=['Nova','MAG-7','XM1014','Sawed-Off'],SNIP=['AWP','SSG 08','SCAR-20','G3SG1'],KNIFE=['Керамбит','Бабочка','M9 Байонет','Байонет','Охотничий нож','Флип-нож','Тычковый нож','Штык-нож','Нож-бабочка'],GLOVE=['Перчатки Спорт','Перчатки Кожа','Перчатки Война','Перчатки Тактик','Перчатки Драйв','Перчатки Гидра','Перчатки Амфибия','Перчатки Брак'];
 const FIN=['Атлант','Световой короб','Шлак','Катастрофа','Моторизованный','Штурм','Шиповник','Улыбнись','Земля','Водоем','Владыка Этча','Гибрид','Block-18','Убийца','Слизь','Кибербезопасность','Магматик','Кобальт','Азия','Полоса','Чёрный лотос','Хромированная пушка','Наследие','Олимп','Неонуар','Красная линия','Вой','Код Красный','Орион','Водный элемент','Азимов','Точка','Окаменелость','Ледяное сердце','Пламя','Рука','Градиент','Резня','Спорт','Убийство','Волны','Яркость','Рубин','Сапфир','Изумруд','Кожа','Война','Амфибия','Брак','Драйв','Гидра','Тактик'];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-
 const SKINS=[];
 for(let i=0;i<300;i++){
   let w,t,b;
@@ -331,7 +335,6 @@ for(let i=0;i<300;i++){
   const star=t==='knife'||t==='gloves';
   SKINS.push({id:'sk'+i,name:(star?'★ ':'')+w+' | '+rnd(FIN),price:Math.max(3,Math.round(b*(1+Math.random()*0.4)))});
 }
-
 const CASE_DEFS=[
   ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Морозный рассвет',29,1,true,'MR'],
   ['НОВОГОДНЯЯ КОЛЛЕКЦИЯ','Снежный шар',99,1,true,'SH'],
@@ -389,8 +392,6 @@ const CASES=CASE_DEFS.map(([cat,name,price,palIdx,snow,label],idx)=>{
   else{for(let i=0;i<8;i++)core.push(SKINS[(idx*7+i*5)%SKINS.length].id)}
   return{id:'case'+idx,cat,name,price,palIdx,snow,label,skins:core};
 });
-
-// ===== РАМКИ И АВАТАРЫ =====
 const AVATARS=['👤','🐺','🦊','🐸','🐼','🦁','🐯','🦄','👽','🤖','💀','👑'];
 const FRAMES=[
   {id:'f1',name:'Золото',css:'border:2px solid #fd0'},
@@ -400,15 +401,12 @@ const FRAMES=[
   {id:'f5',name:'Фиолет',css:'border:2px solid #bc8cff'},
   {id:'f6',name:'Легенда',css:'border:2px solid #fff'}
 ];
-
-// ===== СОСТОЯНИЕ =====
 let profile={name:'Игрок',email:'',avatar:'👤',frame:'f1',logged:false};
 let stats={casesOpened:0,caseCounts:{},upgrades:0,upgradeWins:0,bestSkin:null,spent:0,earned:0};
 let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=50,wheelBusy=false,mult=1;
-
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('cruiser_v10',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v10')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
+function save(){try{localStorage.setItem('cruiser_v11',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v11')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
 load();
 const getSkin=id=>SKINS.find(s=>s.id===id);
 const updBal=()=>$('balance').textContent=balance;
@@ -457,7 +455,7 @@ function renderDrops(c){const grid=$('drops-grid');grid.innerHTML='';const total
 $('back-btn').onclick=()=>{$('case-grid').style.display='block';$('case-play').style.display='none';currentCase=null};
 document.querySelectorAll('.mult-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mult-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');mult=+b.dataset.mult;sfxClick()});
 
-// ===== ВРАЩЕНИЕ КЕЙСА: 7 СЕКУНД, ЗВУК ПО ДИСТАНЦИИ =====
+// ===== ВРАЩЕНИЕ КЕЙСА: 20 СЕКУНД, ЗВУК ПО ГРАНИЦАМ =====
 $('spin-btn').onclick=()=>{
   if(!currentCase||spinning)return;
   const totalCost=currentCase.price*mult;
@@ -480,7 +478,7 @@ $('spin-btn').onclick=()=>{
   const itemEl=tr.children[WI],wrap=tr.parentElement.offsetWidth;
   const cx=itemEl.offsetLeft+itemEl.offsetWidth/2;
   const toX=-(cx-wrap/2)+(Math.random()*20-10);
-  const dur=7000,t0=performance.now();
+  const dur=20000,t0=performance.now();
   initAudio();
 
   let lastIdx=-1;
@@ -489,9 +487,8 @@ $('spin-btn').onclick=()=>{
     const e=1-Math.pow(1-p,3);
     const x=toX*e;
     tr.style.transform=`translate3d(${x}px,0,0)`;
-    // звук по фактической позиции ленты: индекс элемента под стрелкой
     const idx=Math.floor((-x+wrap/2-8)/116);
-    if(idx!==lastIdx){lastIdx=idx;if(p<0.98)sfxTick()}
+    if(idx!==lastIdx){lastIdx=idx;if(p<0.99)sfxTick()}
     if(p<1)requestAnimationFrame(frame);
     else{
       tr.children[WI].classList.add('win');
@@ -508,12 +505,17 @@ function renderUp(){renderMy();renderTg();renderSlots();updSector()}
 function renderMy(){const b=$('my-skins');b.innerHTML='';if(!inventory.length){b.innerHTML='<div class="empty-note" style="grid-column:1/-1">Инвентарь пуст. Открой кейс.</div>';return}const cnt={};inventory.forEach(id=>cnt[id]=(cnt[id]||0)+1);Object.keys(cnt).forEach(id=>{const s=getSkin(id);if(!s)return;const el=document.createElement('div');el.className='skin-card'+(selMy===id?' selected':'');el.innerHTML=`<button class="sc-sell" data-sell="${id}">$-80%</button>${cnt[id]>1?`<div class="sc-count">×${cnt[id]}</div>`:''}<img src="${skinSVG(s)}"><div class="sc-name">${s.name}</div><div class="sc-price">${s.price} ₽</div>`;el.onclick=e=>{if(e.target.dataset.sell){const i=inventory.indexOf(id);if(i>-1)inventory.splice(i,1);balance+=Math.round(s.price*0.8);stats.earned+=Math.round(s.price*0.8);updBal();save();renderMy();renderSlots();sfxClick();toast(`Продано за ${Math.round(s.price*0.8)} ₽`);return}selMy=id;sfxClick();renderMy();renderSlots();checkReady()};b.appendChild(el)})}
 function renderTg(){const b=$('target-skins');b.innerHTML='';const q=($('search')?.value||'').toLowerCase();[...SKINS].sort((x,y)=>x.price-y.price).filter(s=>!q||s.name.toLowerCase().includes(q)).forEach(s=>{const el=document.createElement('div');el.className='skin-card'+(selTg===s.id?' selected':'');el.innerHTML=`<img src="${skinSVG(s)}"><div class="sc-name">${s.name}</div><div class="sc-price">${s.price} ₽</div>`;el.onclick=()=>{selTg=s.id;sfxClick();renderTg();renderSlots();checkReady()};b.appendChild(el)})}
 function renderSlots(){const m=$('slot-my'),t=$('slot-target');if(selMy&&inventory.includes(selMy)){const s=getSkin(selMy);m.className='slot filled';m.innerHTML=`<img src="${skinSVG(s)}"><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}else{m.className='slot';m.innerHTML='<div>Нажми на скин слева внизу</div>'}if(selTg){const s=getSkin(selTg);t.className='slot filled';t.innerHTML=`<img src="${skinSVG(s)}"><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}else{t.className='slot';t.innerHTML='<div>Нажми на скин справа внизу</div>'}}
-function updSector(){const r=86,c=2*Math.PI*r,len=c*(selCh/100);$('sector-arc').setAttribute('stroke-dasharray',`${len} ${c}`);$('wheel-pct').textContent=selCh.toFixed(2)+'%';$('wheel-label').textContent=selCh<=10?'Низкий шанс':selCh<=25?'Ниже среднего':selCh<=50?'Средний шанс':'Высокий шанс'}
+function updSector(){
+  const r=94,c=2*Math.PI*r,len=c*(selCh/100);
+  $('sector-arc').setAttribute('stroke-dasharray',`${len} ${c}`);
+  $('wheel-pct').textContent=selCh.toFixed(2)+'%';
+  $('wheel-label').textContent=selCh<=10?'Низкий шанс':selCh<=25?'Ниже среднего':selCh<=50?'Средний шанс':'Высокий шанс';
+}
 document.querySelectorAll('.chance-btn').forEach(b=>b.onclick=()=>{if(wheelBusy)return;document.querySelectorAll('.chance-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');selCh=+b.dataset.chance;sfxClick();updSector();checkReady()});
 function checkReady(){$('improve-bar').classList.toggle('ready',!!(selMy&&selTg&&!wheelBusy))}
 $('search').oninput=()=>renderTg();
 
-// ===== СТРЕЛКА: 6 СЕКУНД, ЗВУК ПО СЕКТОРАМ =====
+// ===== СТРЕЛКА: 20 СЕКУНД, ЗВУК ПО СЕКТОРАМ =====
 $('improve-bar').onclick=()=>{
   if(wheelBusy)return;
   if(!selMy||!inventory.includes(selMy)){toast('Выбери скин из инвентаря');return}
@@ -528,8 +530,8 @@ $('improve-bar').onclick=()=>{
   const needle=$('needle');
   const startAngle=parseFloat(needle.dataset.angle||'0');
   const finalAngle=Math.random()*360;
-  const total=360*5+finalAngle;
-  const dur=6000,t0=performance.now();
+  const total=360*8+finalAngle;
+  const dur=20000,t0=performance.now();
   initAudio();
   let lastSec=-1;
   (function frame(now){
@@ -537,8 +539,8 @@ $('improve-bar').onclick=()=>{
     const a=startAngle+(total-startAngle)*e;
     needle.style.transform=`rotate(${a}deg)`;
     needle.dataset.angle=a%360;
-    const sec=Math.floor(a/20);
-    if(sec!==lastSec){lastSec=sec;if(p<0.98)sfxTick()}
+    const sec=Math.floor(a/15);
+    if(sec!==lastSec){lastSec=sec;if(p<0.99)sfxTick()}
     if(p<1)requestAnimationFrame(frame);
     else{
       const fa=a%360;

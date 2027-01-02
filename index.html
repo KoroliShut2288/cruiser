@@ -292,23 +292,25 @@ const sfxClick=()=>playTone(900,0.04,'square',0.06);
 const sfxWin=()=>{playTone(523,0.15,'triangle',0.2);setTimeout(()=>playTone(659,0.15,'triangle',0.2),120);setTimeout(()=>playTone(784,0.25,'triangle',0.2),240)};
 const sfxLose=()=>{playTone(220,0.2,'sawtooth',0.15);setTimeout(()=>playTone(150,0.3,'sawtooth',0.15),150)};
 
-// ===== КРИВАЯ КЕЙСА: 10с быстро (0..0.5), 5с замедление (0.5..0.9), 5с медленно (0.9..1) =====
+// ===== КРИВАЯ КЕЙСА (по ТЗ) =====
 function spinEase(p){
-  if(p < 0.5) return p;
-  if(p < 0.75){
-    const t=(p-0.5)/0.25;
-    return 0.5 + t*t*0.4;
+  if(p < 0.5){
+    return p;                              // 0..10 сек: линейно, 0..0.5
   }
-  const t=(p-0.75)/0.25;
-  return 0.9 + t*0.1;
+  if(p < 0.75){
+    const t = (p - 0.5) / 0.25;
+    return 0.5 + t * t * 0.4;              // 10..15 сек: 0.5..0.9
+  }
+  const t = (p - 0.75) / 0.25;
+  return 0.9 + t * 0.1;                    // 15..20 сек: 0.9..1.0
 }
 
 // ===== КРИВАЯ СТРЕЛКИ =====
 function upEase(p){
-  if(p < 0.15) return (p/0.15)*(p/0.15)*0.08;
-  if(p < 0.85) return 0.08 + ((p-0.15)/0.7)*0.8;
-  const t=(p-0.85)/0.15;
-  return 0.88 + (1-Math.pow(1-t,2))*0.12;
+  if(p < 0.15) return (p / 0.15) * (p / 0.15) * 0.08;
+  if(p < 0.85) return 0.08 + ((p - 0.15) / 0.7) * 0.8;
+  const t = (p - 0.85) / 0.15;
+  return 0.88 + (1 - Math.pow(1 - t, 2)) * 0.12;
 }
 
 function wType(n){
@@ -424,8 +426,8 @@ let profile={name:'Игрок',email:'',avatar:'👤',frame:'f1',logged:false};
 let stats={casesOpened:0,caseCounts:{},upgrades:0,upgradeWins:0,bestSkin:null,spent:0,earned:0};
 let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=50,wheelBusy=false,mult=1;
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem('cruiser_v16',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v16')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
+function save(){try{localStorage.setItem('cruiser_v17',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v17')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
 load();
 const getSkin=id=>SKINS.find(s=>s.id===id);
 const updBal=()=>$('balance').textContent=balance;
@@ -474,7 +476,7 @@ function renderDrops(c){const grid=$('drops-grid');grid.innerHTML='';const total
 $('back-btn').onclick=()=>{$('case-grid').style.display='block';$('case-play').style.display='none';currentCase=null};
 document.querySelectorAll('.mult-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mult-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');mult=+b.dataset.mult;sfxClick()});
 
-// ===== ВРАЩЕНИЕ КЕЙСА =====
+// ===== ВРАЩЕНИЕ КЕЙСА: 20 СЕКУНД ПО ТЗ =====
 $('spin-btn').onclick=()=>{
   if(!currentCase||spinning)return;
   const totalCost=currentCase.price*mult;
@@ -501,7 +503,7 @@ $('spin-btn').onclick=()=>{
   initAudio();
 
   let lastIdx=-1;
-  (function frame(now){
+  function frame(now){
     const p=Math.min(1,(now-t0)/dur);
     const e=spinEase(p);
     const x=toX*e;
@@ -517,7 +519,8 @@ $('spin-btn').onclick=()=>{
       $('case-result').innerHTML=`<img src="${skinSVG(win)}"><span>Выпало: <b>${win.name}</b> — <span style="color:#fd0">+${win.price} ₽</span>${mult>1?` ×${mult} = +${sum} ₽`:''}</span>`;
       spinning=false;$('spin-btn').disabled=false;
     }
-  })(performance.now());
+  }
+  requestAnimationFrame(frame);
 };
 
 function renderUp(){renderMy();renderTg();renderSlots();updSector()}

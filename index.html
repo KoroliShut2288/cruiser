@@ -26,6 +26,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .cat-title{font-size:11px;font-weight:900;letter-spacing:2px;color:#c9d1d9;margin:12px 0 6px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .case-card{background:#1a2434;border-radius:10px;cursor:pointer;overflow:hidden;position:relative}
+.case-card.selected{box-shadow:0 0 0 2px #fd0}
+.case-card .bcount{position:absolute;top:5px;right:5px;background:#fd0;color:#0a0e14;font-size:9px;font-weight:900;padding:1px 5px;border-radius:3px;z-index:2}
 .case-card .badge{position:absolute;top:5px;left:5px;background:#f85149;color:#fff;font-size:7px;font-weight:900;padding:1px 4px;border-radius:3px}
 .case-card .timer{position:absolute;top:5px;right:5px;font-size:7px;color:#8b949e;background:#0d1420cc;padding:1px 3px;border-radius:3px}
 .case-card .img-wrap{height:90px;display:flex;align-items:center;justify-content:center;background:#111823}
@@ -137,12 +139,24 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .auth-box{padding:14px;background:#111823;border-radius:12px;max-width:340px;margin:0 auto}
 .auth-box input{width:100%;padding:9px;margin-bottom:8px;background:#0d1420;border:1px solid #1f2a3a;border-radius:8px;color:#e6edf3;font-size:12px}
 .auth-box h3{font-size:13px;color:#fd0;margin-bottom:8px;text-align:center}
+
+/* ===== БАТЛЫ ===== */
 .battle-card{display:flex;justify-content:space-between;align-items:center;padding:9px;background:#111823;border-radius:10px;margin-bottom:6px}
 .bc-user{display:flex;align-items:center;gap:8px}
 .bc-avatar{width:32px;height:32px;border-radius:50%;background:#1f2a3a;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fd0}
 .bc-info{font-size:10px}
 .bc-info b{color:#fd0}
 .bc-info small{color:#8b949e;font-size:8px}
+.bc-info .online{color:#7ee787}
+.vs-header{display:flex;justify-content:space-between;align-items:center;background:#111823;border:1px solid #1f2a3a;border-radius:12px;padding:10px;margin:8px 0}
+.bp{text-align:center;flex:1}
+.bp-ava{width:40px;height:40px;border-radius:50%;background:#1f2a3a;border:2px solid #fd0;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 3px}
+.bp-n{font-size:11px;font-weight:800}
+.bp-sum{font-size:14px;font-weight:900;color:#fd0}
+.vs-mid{font-size:16px;font-weight:900;color:#fd0;padding:0 6px;text-align:center;min-width:90px}
+.vs-mid small{display:block;font-size:9px;color:#8b949e;font-weight:700;margin-top:2px}
+.battle-roulettes{display:flex;flex-direction:column;gap:8px}
+.battle-roulettes .roulette-wrap{margin:0}
 .frame-grid,.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
 .frame-opt,.avatar-opt{height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#111823;cursor:pointer;font-size:18px}
 .frame-opt.active,.avatar-opt.active{border-color:#fd0}
@@ -247,7 +261,37 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
   </div>
 </div>
 
-<div class="view" id="view-battles"><div id="battle-list"></div></div>
+<div class="view" id="view-battles">
+  <div id="battle-list"></div>
+  <div id="battle-run" style="display:none">
+    <button class="btn btn-dark btn-sm" id="battle-exit" style="margin-bottom:8px">← Выйти</button>
+    <div class="vs-header">
+      <div class="bp" id="bp-you"><div class="bp-ava" id="bpy-ava">👤</div><div class="bp-n">Ты</div><div class="bp-sum" id="bp-mine">0 ₽</div></div>
+      <div class="vs-mid" id="vs-status">VS<small>—</small></div>
+      <div class="bp" id="bp-enemy"><div class="bp-ava" id="bo-ava">🦊</div><div class="bp-n" id="bo-name">Соперник</div><div class="bp-sum" id="bp-opp">0 ₽</div></div>
+    </div>
+    <div class="battle-roulettes">
+      <div class="roulette-wrap"><div class="pointer"></div><div class="roulette-track" id="rt-mine"></div></div>
+      <div class="roulette-wrap"><div class="pointer"></div><div class="roulette-track" id="rt-opp"></div></div>
+    </div>
+    <div class="up-panels" style="margin-top:8px">
+      <div class="up-panel"><div class="panel-title">Твой дроп</div><div class="slot" id="bdrop-mine"><div>—</div></div></div>
+      <div class="up-panel"><div class="panel-title">Дроп соперника</div><div class="slot" id="bdrop-opp"><div>—</div></div></div>
+    </div>
+    <div class="up-result" id="battle-result" style="margin-top:8px">Ждём начала</div>
+  </div>
+</div>
+
+<div class="acc-overlay" id="battle-overlay">
+  <div class="acc-modal">
+    <h3 style="color:#fd0;text-align:center;letter-spacing:2px">СОЗДАТЬ БАТЛ</h3>
+    <div style="font-size:10px;color:#8b949e;text-align:center;margin:4px 0 8px">Выбери до 10 кейсов (можно одинаковые). Соперник откроет те же кейсы.</div>
+    <div class="grid" id="bcase-grid" style="max-height:38vh;overflow-y:auto"></div>
+    <div style="font-size:11px;font-weight:900;color:#fd0;text-align:center;margin:10px 0" id="btotal">Выбрано: 0/10 · Итого: 0 ₽</div>
+    <button class="btn btn-gold" id="battle-create" style="width:100%">⚔ СОЗДАТЬ БАТЛ</button>
+    <button class="acc-close" id="battle-cancel" style="margin-top:6px">Отмена</button>
+  </div>
+</div>
 
 <div class="acc-overlay" id="acc-overlay">
   <div class="acc-modal">
@@ -436,15 +480,17 @@ const FRAMES=[
 let profile={name:'Игрок',email:'',avatar:'👤',frame:'f1',logged:false};
 let stats={casesOpened:0,caseCounts:{},upgrades:0,upgradeWins:0,bestSkin:null,spent:0,earned:0};
 let balance=10000,inventory=[],currentCase=null,spinning=false,selMy=null,selTg=null,selCh=75,wheelBusy=false,mult=1;
+let battle=null,battleSel=[],battleOppName='',battleOppAva='🦊';
 const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem('cruiser_v22',JSON.stringify({balance,inventory,stats,profile}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('cruiser_v22')||'{}');if(s.balance!==undefined)balance=s.balance;if(s.inventory)inventory=s.inventory;if(s.stats)stats=Object.assign(stats,s.stats);if(s.profile)profile=Object.assign(profile,s.profile)}catch(e){}}
 load();
 const getSkin=id=>SKINS.find(s=>s.id===id);
+const getCase=id=>CASES.find(c=>c.id===id);
 const updBal=()=>$('balance').textContent=balance;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)}
 
-function applyProfile(){$('avatar-mini').textContent=profile.avatar;$('acc-avatar').textContent=profile.avatar;$('acc-name').textContent=profile.name}
+function applyProfile(){$('avatar-mini').textContent=profile.avatar;$('acc-avatar').textContent=profile.avatar;$('acc-name').textContent=profile.name;$('bpy-ava').textContent=profile.avatar}
 function renderFrames(){const g=$('frame-grid');g.innerHTML='';FRAMES.forEach(f=>{const el=document.createElement('div');el.className='frame-opt'+(profile.frame===f.id?' active':'');el.style.cssText=f.css;el.textContent=f.name[0];el.onclick=()=>{profile.frame=f.id;applyProfile();renderFrames();save();sfxClick()};g.appendChild(el)})}
 function renderAvatars(){const g=$('avatar-grid');g.innerHTML='';AVATARS.forEach(a=>{const el=document.createElement('div');el.className='avatar-opt'+(profile.avatar===a?' active':'');el.textContent=a;el.onclick=()=>{profile.avatar=a;applyProfile();renderAvatars();save();sfxClick()};g.appendChild(el)})}
 
@@ -461,8 +507,32 @@ const feedUsers=['Марио','Кронос','Луна','Зевс','Тень','�
 function renderFeed(){const f=$('live-feed');let html='';for(let i=0;i<8;i++){const s=SKINS[(feedIdx*37+i*17)%SKINS.length],u=feedUsers[(feedIdx+i)%feedUsers.length];html+=`<div class="feed-item"><span>${u}</span><img src="${skinSVG(s)}"><b>${s.price} ₽</b></div>`}feedIdx++;f.innerHTML=html}
 renderFeed();setInterval(renderFeed,20000);
 
-function renderBattles(){const names=['Марио','Кронос','Луна','Зевс','Тень','Астра','Рико','Неон','Феникс','Вирус','Дракон','Сапфир','Рубин','Титан','Призрак'];const list=$('battle-list');list.innerHTML='';const card=document.createElement('div');card.style.cssText='background:#111823;border:1px solid #1f2a3a;border-radius:12px;padding:10px;margin-bottom:8px';card.innerHTML='<div style="font-size:12px;font-weight:900;color:#fd0;margin-bottom:6px">⚔️ АРЕНА БАТЛОВ</div><div style="font-size:10px;color:#8b949e">Выбери соперника и ставку.</div>';list.appendChild(card);for(let i=0;i<15;i++){const name=names[i%names.length],stake=[50,100,250,500,1000,2500][i%6];const el=document.createElement('div');el.className='battle-card';el.innerHTML=`<div class="bc-user"><div class="bc-avatar">${AVATARS[i%AVATARS.length]}</div><div class="bc-info"><b>${name}</b><br><small>онлайн · ${stake} ₽</small></div></div><button class="btn btn-sm btn-gold">В бой</button>`;el.querySelector('button').onclick=()=>startBattle(name,stake);list.appendChild(el)}}
-function startBattle(name,stake){if(balance<stake){toast('Недостаточно средств');return}balance-=stake;updBal();const win=Math.random()<0.5;setTimeout(()=>{if(win){balance+=stake*2;updBal();sfxWin();toast(`Победа над ${name}! +${stake} ₽`)}else{sfxLose();toast(`Поражение от ${name}. -${stake} ₽`)}save()},500)}
+/* ===== СПИН ОДНОЙ РУЛЕТКИ (общий) ===== */
+function spinTrack(tr,win,pool,onDone){
+  tr.innerHTML='';tr.style.transition='none';tr.style.transform='translate3d(0,0,0)';
+  const WI=30,N=40;
+  let html='';
+  for(let i=0;i<N;i++){
+    const sk=i===WI?win:pool[Math.floor(Math.random()*pool.length)];
+    html+=`<div class="roulette-item"><img src="${skinSVG(sk)}"><div class="r-name">${sk.name}</div></div>`;
+  }
+  tr.innerHTML=html;void tr.offsetWidth;
+  const itemEl=tr.children[WI],wrap=tr.parentElement.offsetWidth;
+  const cx=itemEl.offsetLeft+itemEl.offsetWidth/2;
+  const toX=-(cx-wrap/2)+(Math.random()*20-10);
+  tr.style.transition='transform 4s cubic-bezier(.2,.8,.2,1)';
+  tr.style.transform=`translate3d(${toX}px,0,0)`;
+  let lastIdx=-1;const startT=performance.now();
+  function follow(now){
+    const p=Math.min(1,(now-startT)/4000);
+    const e=1-Math.pow(1-p,3);
+    const idx=Math.floor((-toX*e+wrap/2-8)/116);
+    if(idx!==lastIdx){lastIdx=idx;if(p<0.98)sfxTick();}
+    if(p<1)requestAnimationFrame(follow);
+  }
+  requestAnimationFrame(follow);
+  setTimeout(()=>{tr.children[WI].classList.add('win');onDone&&onDone()},4050);
+}
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));t.classList.add('active');$('view-'+t.dataset.view).classList.add('active')});
 
@@ -493,7 +563,7 @@ $('spin-btn').onclick=()=>{
   if(balance<totalCost){toast('Недостаточно средств');return}
   spinning=true;balance-=totalCost;stats.spent+=totalCost;stats.casesOpened+=mult;stats.caseCounts[currentCase.id]=(stats.caseCounts[currentCase.id]||0)+mult;updBal();$('spin-btn').disabled=true;$('case-result').textContent='Крутим...';
 
-  const tr=$('roulette-track');tr.innerHTML='';tr.style.transition='none';tr.style.transform='translate3d(0,0,0)';
+  const tr=$('roulette-track');
   const WI=30,N=40,pool=currentCase.skins.map(getSkin),winners=[];
   for(let m=0;m<mult;m++)winners.push(pool[Math.floor(Math.random()*pool.length)]);
   const win=winners[0];
@@ -684,10 +754,10 @@ $('improve-bar').onclick=()=>{
   // жёстко фиксируем стартовое положение, только потом запускаем анимацию
   needleOrbit.style.transition='none';
   needleOrbit.style.transform=`rotate(${cur}deg)`;
-  void needleOrbit.offsetWidth;               // заставляем браузер применить мгновенно
+  void needleOrbit.offsetWidth;
   needleOrbit.style.transition='transform 4s cubic-bezier(.2,.8,.2,1)';
   needleOrbit.style.transform=`rotate(${total}deg)`;
-  needleOrbit.dataset.angle=total;            // храним полный угол
+  needleOrbit.dataset.angle=total;
 
   initAudio();
   let ticks=0;
@@ -718,6 +788,134 @@ $('improve-bar').onclick=()=>{
       setTimeout(()=>{slot.classList.remove('burning');wheelBusy=false;selMy=null;selTg=null;renderUp();checkReady()},1100);
     }
   },4050);
+};
+
+/* ===== БАТЛЫ ===== */
+function renderBattles(){
+  const names=['Марио','Кронос','Луна','Зевс','Тень','Астра','Рико','Неон','Феникс','Вирус','Дракон','Сапфир','Рубин','Титан','Призрак'];
+  const list=$('battle-list');list.innerHTML='';
+  const card=document.createElement('div');
+  card.style.cssText='background:#111823;border:1px solid #1f2a3a;border-radius:12px;padding:10px;margin-bottom:8px';
+  card.innerHTML='<div style="font-size:12px;font-weight:900;color:#fd0;margin-bottom:6px">⚔️ АРЕНА БАТЛОВ</div><div style="font-size:10px;color:#8b949e">Игроки в сети. Кинь батл — выбери до 10 кейсов, победитель забирает все скины.</div>';
+  list.appendChild(card);
+  names.forEach((name,i)=>{
+    const el=document.createElement('div');el.className='battle-card';
+    el.innerHTML=`<div class="bc-user"><div class="bc-avatar">${AVATARS[i%AVATARS.length]}</div><div class="bc-info"><b>${name}</b><br><small class="online">● в сети · зарегистрирован</small></div></div><button class="btn btn-sm btn-gold">Кинуть батл</button>`;
+    el.querySelector('button').onclick=()=>openBattleInvite(name,AVATARS[i%AVATARS.length]);
+    list.appendChild(el);
+  });
+}
+
+function openBattleInvite(name,ava){
+  battleOppName=name;battleOppAva=ava;battleSel=[];
+  renderBattleCases();updBattleTotal();
+  $('battle-overlay').classList.add('show');
+}
+$('battle-cancel').onclick=()=>{$('battle-overlay').classList.remove('show')};
+$('battle-overlay').onclick=e=>{if(e.target.id==='battle-overlay')$('battle-overlay').classList.remove('show')};
+
+function renderBattleCases(){
+  const g=$('bcase-grid');g.innerHTML='';
+  CASES.forEach(c=>{
+    const n=battleSel.filter(x=>x===c.id).length;
+    const el=document.createElement('div');
+    el.className='case-card'+(n?' selected':'');
+    el.innerHTML=`${n?`<div class="bcount">×${n}</div>`:''}<div class="img-wrap"><img src="${caseSVG(c)}"></div><div class="name">${c.name}</div><div class="price">${c.price} ₽</div>`;
+    el.onclick=()=>{toggleBattleCase(c.id);sfxClick()};
+    g.appendChild(el);
+  });
+}
+function toggleBattleCase(id){
+  const i=battleSel.indexOf(id);
+  if(i>-1)battleSel.splice(i,1);
+  else{if(battleSel.length>=10){toast('Максимум 10 кейсов');return}battleSel.push(id)}
+  renderBattleCases();updBattleTotal();
+}
+function updBattleTotal(){
+  const total=battleSel.reduce((s,id)=>s+(getCase(id)?.price||0),0);
+  $('btotal').textContent=`Выбрано: ${battleSel.length}/10 · Итого: ${total} ₽`;
+  $('battle-create').disabled=!battleSel.length||balance<total;
+}
+
+function setSlot(el,s){el.className='slot filled';el.innerHTML=`<img src="${skinSVG(s)}"><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ₽</div>`}
+
+$('battle-create').onclick=()=>{
+  const total=battleSel.reduce((s,id)=>s+(getCase(id)?.price||0),0);
+  if(!battleSel.length||balance<total){toast('Недостаточно средств');return}
+  balance-=total;stats.spent+=total;updBal();
+  battle={opp:battleOppName,oppAva:battleOppAva,cases:battleSel.map(getCase),round:0,valMine:0,valOpp:0,mine:[],opp:[],active:true};
+  $('battle-overlay').classList.remove('show');
+  $('battle-list').style.display='none';
+  $('battle-run').style.display='block';
+  $('bo-ava').textContent=battle.oppAva;$('bo-name').textContent=battle.opp;
+  $('bp-mine').textContent='0 ₽';$('bp-opp').textContent='0 ₽';
+  $('bp-mine').style.color='';$('bp-opp').style.color='';
+  $('vs-status').innerHTML='VS<small>Готовимся</small>';
+  $('battle-result').className='up-result';
+  $('battle-result').textContent=`Кейсов в батле: ${battle.cases.length}. Начинаем!`;
+  $('bdrop-mine').className='slot';$('bdrop-mine').innerHTML='<div>—</div>';
+  $('bdrop-opp').className='slot';$('bdrop-opp').innerHTML='<div>—</div>';
+  save();
+  setTimeout(nextBattleRound,800);
+};
+
+function nextBattleRound(){
+  if(!battle||!battle.active)return;
+  const c=battle.cases[battle.round];
+  battle.round++;
+  $('battle-result').className='up-result';
+  $('battle-result').textContent=`Раунд ${battle.round} из ${battle.cases.length} — ${c.name}`;
+  $('vs-status').innerHTML='VS<small>Крутим...</small>';
+  const pool=c.skins.map(getSkin);
+  const wM=pool[Math.floor(Math.random()*pool.length)];
+  const wO=pool[Math.floor(Math.random()*pool.length)];
+  initAudio();
+  spinTrack($('rt-mine'),wM,pool);
+  spinTrack($('rt-opp'),wO,pool);
+  setTimeout(()=>{
+    if(!battle||!battle.active)return;
+    battle.mine.push(wM.id);battle.opp.push(wO.id);
+    battle.valMine+=wM.price;battle.valOpp+=wO.price;
+    $('bp-mine').textContent=battle.valMine+' ₽';
+    $('bp-opp').textContent=battle.valOpp+' ₽';
+    setSlot($('bdrop-mine'),wM);setSlot($('bdrop-opp'),wO);
+    if(battle.valMine>battle.valOpp)$('vs-status').innerHTML=`VS<small>Ты ведёшь +${battle.valMine-battle.valOpp} ₽</small>`;
+    else if(battle.valOpp>battle.valMine)$('vs-status').innerHTML=`VS<small>${battle.opp} ведёт +${battle.valOpp-battle.valMine} ₽</small>`;
+    else $('vs-status').innerHTML='VS<small>Равенство</small>';
+    if(battle.round<battle.cases.length)setTimeout(nextBattleRound,700);
+    else finishBattle();
+  },4050);
+}
+
+function finishBattle(){
+  battle.active=false;
+  const win=battle.valMine>=battle.valOpp;
+  const allIds=[...battle.mine,...battle.opp];
+  let totalVal=0;
+  allIds.forEach(id=>{const s=getSkin(id);if(s){totalVal+=s.price;if(!stats.bestSkin||s.price>stats.bestSkin.price)stats.bestSkin=s}});
+  const res=$('battle-result');
+  if(win){
+    allIds.forEach(id=>inventory.push(id));
+    stats.earned+=totalVal;
+    sfxWin();
+    res.className='up-result win';
+    res.textContent=`🏆 ПОБЕДА! Ты забираешь все ${allIds.length} скинов на ${totalVal} ₽`;
+    $('bp-mine').style.color='#7ee787';$('bp-opp').style.color='#f85149';
+  }else{
+    sfxLose();
+    res.className='up-result lose';
+    res.textContent=`💀 ПОРАЖЕНИЕ. ${battle.opp} забирает все ${allIds.length} скинов на ${totalVal} ₽`;
+    $('bp-mine').style.color='#f85149';$('bp-opp').style.color='#7ee787';
+  }
+  battle=null;save();renderUp();
+}
+
+$('battle-exit').onclick=()=>{
+  if(battle&&battle.active){battle.active=false;toast('Батл брошен — ставки сгорели')}
+  battle=null;
+  $('battle-run').style.display='none';
+  $('battle-list').style.display='block';
+  renderUp();save();
 };
 
 $('bonus-btn').onclick=()=>{const last=localStorage.getItem('cruiser_bonus'),now=Date.now();if(last&&now-last<24*60*60*1000){toast('Бонус уже получен');return}localStorage.setItem('cruiser_bonus',now);balance+=500;updBal();save();sfxWin();toast('Бонус: +500 ₽')};

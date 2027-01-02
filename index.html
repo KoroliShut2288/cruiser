@@ -675,15 +675,19 @@ $('improve-bar').onclick=()=>{
   else    off=s+3+Math.random()*(354-s);      // мимо сектора
   const t=(180+off)%360;                      // угол, где стоит сектор относительно верха
 
-  // считаем от ПОЛНОГО накопленного угла — стрелка всегда едет только вправо
+  // считаем от накопленного угла — каждый спин минимум 4 полных оборота вперёд
   const cur=parseFloat(needleOrbit.dataset.angle||'0');
   const curMod=((cur%360)+360)%360;
   const delta=((t-curMod)%360+360)%360;
-  const total=cur+360*5+delta;                // минимум 5 оборотов вперёд всегда
+  const total=cur+360*4+delta;
 
+  // жёстко фиксируем стартовое положение, только потом запускаем анимацию
+  needleOrbit.style.transition='none';
+  needleOrbit.style.transform=`rotate(${cur}deg)`;
+  void needleOrbit.offsetWidth;               // заставляем браузер применить мгновенно
   needleOrbit.style.transition='transform 4s cubic-bezier(.2,.8,.2,1)';
   needleOrbit.style.transform=`rotate(${total}deg)`;
-  needleOrbit.dataset.angle=total;            // храним полный угол, без остатка!
+  needleOrbit.dataset.angle=total;            // храним полный угол
 
   initAudio();
   let ticks=0;
